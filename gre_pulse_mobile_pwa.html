@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GRE Pulse" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" id="meta-theme-color" />
+  <title>GRE Pulse Mobile — PWA</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --bg-sub: #e2e8f0;
+      --bg-header: #0f172a;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-inv: #f8fafc;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.14);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.14);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.14);
+      --shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.25);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --nav-h: 64px;
+      --header-h: 56px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #020617;
+      --bg-elev: #0f172a;
+      --bg-sub: #1e293b;
+      --bg-header: #090e1a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-inv: #0f172a;
+      --border: #1e293b;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.18);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.16);
+      --shadow: 0 4px 18px -4px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Desktop centering shell for crisp mobile preview */
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 0 1px var(--border);
+    }
+
+    /* Sticky Top Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-header);
+      color: #fff;
+      padding-top: var(--safe-top);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .top-bar-inner {
+      height: var(--header-h);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: none;
+      color: #fff;
+      cursor: pointer;
+      padding: 4px 0;
+      text-align: left;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #2dd4bf);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .mode-pill {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(99, 102, 241, 0.25);
+      color: #e0e7ff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mode-pill.untimed {
+      background: rgba(45, 212, 191, 0.2);
+      color: #ccfbf1;
+    }
+
+    /* Main Scroll Area */
+    .main-view {
+      flex: 1;
+      padding: 14px 14px calc(var(--nav-h) + var(--safe-bottom) + 22px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Fixed Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 40;
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+    }
+    .bottom-nav-inner {
+      height: var(--nav-h);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+    }
+    .nav-tab {
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 100%;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      position: relative;
+    }
+    .nav-tab svg {
+      width: 22px;
+      height: 22px;
+    }
+    .nav-tab.active {
+      color: var(--primary);
+    }
+    .nav-tab.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--primary);
+    }
+
+    /* Cards & Utilities */
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .hero-card {
+      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 58%, #0f766e 100%);
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .hero-stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .hero-stat-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .muted { color: var(--text-muted); }
+    .small { font-size: 12px; }
+    .xsmall { font-size: 11px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrap { flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Buttons (generous tap targets >= 44px) */
+    .btn {
+      min-height: 44px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-ghost { background: var(--bg-sub); color: var(--text); }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-danger { background: var(--rose-soft); color: var(--rose); }
+    .btn-sm { min-height: 36px; font-size: 12px; padding: 0 10px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-indigo { background: var(--primary-soft); color: var(--primary); }
+    .b-teal { background: var(--teal-soft); color: var(--teal); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-rose { background: var(--rose-soft); color: var(--rose); }
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-slate { background: var(--bg-sub); color: var(--text-muted); }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Install Banner */
+    .install-banner {
+      background: linear-gradient(90deg, rgba(79,70,229,0.12), rgba(13,148,136,0.12));
+      border: 1px solid rgba(79,70,229,0.28);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Quick Action Tiles */
+    .action-tile {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow);
+    }
+    .action-tile:active { transform: scale(0.98); }
+    .tile-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    /* Topic Card */
+    .topic-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .topic-card:active { transform: scale(0.99); }
+    .progress-bar {
+      height: 6px;
+      background: var(--bg-sub);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--teal));
+    }
+
+    /* Question Player */
+    .stopwatch {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-sub);
+      color: var(--text);
+    }
+    .stopwatch.amber { background: var(--amber-soft); color: var(--amber); }
+    .stopwatch.red { background: var(--rose-soft); color: var(--rose); }
+
+    .qc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .qc-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .option-btn {
+      width: 100%;
+      min-height: 48px;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .option-btn.correct {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+    .option-btn.wrong {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+    }
+    .opt-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--bg-sub);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .option-btn.selected .opt-key { background: var(--primary); color: #fff; }
+    .option-btn.correct .opt-key { background: var(--green); color: #fff; }
+    .option-btn.wrong .opt-key { background: var(--rose); color: #fff; }
+
+    /* Sticky Player Action Bar */
+    .player-footer {
+      position: sticky;
+      bottom: calc(var(--nav-h) + var(--safe-bottom));
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      box-shadow: var(--shadow-lg);
+      z-index: 20;
+    }
+
+    /* Data Interpretation Table */
+    .di-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin: 8px 0;
+    }
+    .di-table th, .di-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    .di-table th:first-child, .di-table td:first-child { text-align: left; font-weight: 600; }
+    .di-table th { background: var(--bg-sub); font-weight: 700; }
+
+    /* 3D Vocab Flashcard */
+    .flash-scene {
+      perspective: 1100px;
+      width: 100%;
+      height: 260px;
+      cursor: pointer;
+    }
+    .flash-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .flash-card.flipped { transform: rotateY(180deg); }
+    .flash-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+    .flash-back { transform: rotateY(180deg); background: linear-gradient(160deg, var(--bg-elev), var(--primary-soft)); }
+
+    /* Inputs & Textarea */
+    .input, .textarea, .select {
+      width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--primary); }
+    .textarea { resize: vertical; min-height: 180px; line-height: 1.55; }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(22px + var(--safe-bottom));
+      box-shadow: var(--shadow-lg);
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+
+    /* Calculator Grid */
+    .calc-display {
+      background: #020617;
+      color: #2dd4bf;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-bottom: 10px;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .calc-btn {
+      height: 48px;
+      border-radius: 12px;
+      border: none;
+      background: var(--bg-sub);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .calc-btn.op { background: var(--primary-soft); color: var(--primary); }
+    .calc-btn.eq { background: var(--teal); color: #fff; }
+    .calc-btn.clr { background: var(--rose-soft); color: var(--rose); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(var(--header-h) + var(--safe-top) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      white-space: nowrap;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <button class="brand" onclick="app.navigate('home')">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">GRE Pulse</div>
+            <div class="brand-sub">Mobile PWA</div>
+          </div>
+        </button>
+
+        <div class="top-actions">
+          <button id="global-mode-pill" class="mode-pill" onclick="app.toggleTimedMode()">
+            ⏱ Timed
+          </button>
+          <button class="icon-btn" title="Calculator" onclick="calc.open()">
+            🧮
+          </button>
+          <button class="icon-btn" id="theme-btn" title="Toggle Theme" onclick="app.toggleTheme()">
+            🌙
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View -->
+    <main id="main-view" class="main-view"></main>
+
+    <!-- Fixed Bottom Navigation -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="nav-tab active" data-tab="home" onclick="app.navigate('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-tab" data-tab="topics" onclick="app.navigate('topics')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Topics</span>
+        </button>
+        <button class="nav-tab" data-tab="vocab" onclick="app.navigate('vocab')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Vocab</span>
+        </button>
+        <button class="nav-tab" data-tab="awa" onclick="app.navigate('awa')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>AWA</span>
+        </button>
+        <button class="nav-tab" data-tab="stats" onclick="app.navigate('stats')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <span>Stats</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Install / Add to Home Screen Modal -->
+  <div id="install-modal" class="modal-backdrop" onclick="if(event.target===this) app.closeModal('install-modal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="between" style="margin-bottom:10px">
+        <h3 style="margin:0;font-size:17px">Install GRE Pulse Mobile</h3>
+        <button class="btn btn-ghost btn-sm" onclick="app.closeModal('install-modal')">Close</button>
+      </div>
+      <p class="small muted" style="margin-top:0">Install as a standalone full-screen app on your phone for instant offline practice:</p>
+      <div class="card" style="margin-bottom:10px;background:var(--bg)">
+        <strong>iOS Safari (iPhone / iPad)</strong>
+        <p class="small muted" style="margin:4px 0 0">1. Tap the <strong>Share</strong> icon in Safari's bottom bar.<br>2. Scroll down and tap <strong>Add to Home Screen</strong>.<br>3. Tap <strong>Add</strong>.</p>
+      </div>
+      <div class="card" style="margin-bottom:12px;background:var(--bg)">
+        <strong>Android Chrome</strong>
+        <p class="small muted" style="margin:4px 0 0">1. Tap the <strong>⋮ Menu</strong> button in the top-right.<br>2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+      </div>
+      <button class="btn btn-primary btn-block" id="pwa-install-btn" onclick="app.triggerInstallPrompt()">Install App Now</button>
+    </div>
+  </div>
+
+  <!-- Custom Mini-Mock Builder Sheet -->
+  <div id="builder-modal" class="modal-backdrop" onclick="if(event.target===this) app.closeModal('builder-modal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="between" style="margin-bottom:12px">
+        <h3 style="margin:0;font-size:17px">Custom Mini-Mock Builder</h3>
+        <button class="btn btn-ghost btn-sm" onclick="app.closeModal('builder-modal')">✕</button>
+      </div>
+      <label class="small" style="font-weight:700">Question Count</label>
+      <div class="chip-row" style="margin:6px 0 12px" id="builder-counts"></div>
+
+      <label class="small" style="font-weight:700">Section Focus</label>
+      <div class="chip-row" style="margin:6px 0 12px" id="builder-sections"></div>
+
+      <label class="small" style="font-weight:700">Difficulty</label>
+      <div class="chip-row" style="margin:6px 0 12px" id="builder-diffs"></div>
+
+      <label class="small" style="font-weight:700">Specific Topics (optional)</label>
+      <div id="builder-topics" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 14px"></div>
+
+      <div class="between card" style="padding:10px 12px;margin-bottom:14px;background:var(--bg)">
+        <span class="small" style="font-weight:700">Timer Mode</span>
+        <button class="btn btn-sm btn-primary" id="builder-timed-btn" onclick="builder.toggleTimed()">⏱ Timed</button>
+      </div>
+
+      <button class="btn btn-teal btn-block" onclick="builder.start()">Start Custom Mock →</button>
+    </div>
+  </div>
+
+  <!-- Mobile GRE Calculator Sheet -->
+  <div id="calc-modal" class="modal-backdrop" onclick="if(event.target===this) app.closeModal('calc-modal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="between" style="margin-bottom:10px">
+        <div class="row">
+          <strong>GRE Calculator</strong>
+          <span class="badge b-teal" id="calc-mem-badge" style="display:none">M</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="app.closeModal('calc-modal')">Done</button>
+      </div>
+      <div class="calc-display">
+        <div id="calc-expr" style="font-size:12px;color:#94a3b8;min-height:16px"></div>
+        <div id="calc-val" style="font-size:28px;font-weight:800">0</div>
+      </div>
+      <div class="calc-grid">
+        <button class="calc-btn op" onclick="calc.mem('MC')">MC</button>
+        <button class="calc-btn op" onclick="calc.mem('MR')">MR</button>
+        <button class="calc-btn op" onclick="calc.mem('M+')">M+</button>
+        <button class="calc-btn clr" onclick="calc.clear()">AC</button>
+
+        <button class="calc-btn op" onclick="calc.sqrt()">√x</button>
+        <button class="calc-btn op" onclick="calc.negate()">+/−</button>
+        <button class="calc-btn op" onclick="calc.back()">⌫</button>
+        <button class="calc-btn op" onclick="calc.op('/')">÷</button>
+
+        <button class="calc-btn" onclick="calc.num('7')">7</button>
+        <button class="calc-btn" onclick="calc.num('8')">8</button>
+        <button class="calc-btn" onclick="calc.num('9')">9</button>
+        <button class="calc-btn op" onclick="calc.op('*')">×</button>
+
+        <button class="calc-btn" onclick="calc.num('4')">4</button>
+        <button class="calc-btn" onclick="calc.num('5')">5</button>
+        <button class="calc-btn" onclick="calc.num('6')">6</button>
+        <button class="calc-btn op" onclick="calc.op('-')">−</button>
+
+        <button class="calc-btn" onclick="calc.num('1')">1</button>
+        <button class="calc-btn" onclick="calc.num('2')">2</button>
+        <button class="calc-btn" onclick="calc.num('3')">3</button>
+        <button class="calc-btn op" onclick="calc.op('+')">+</button>
+
+        <button class="calc-btn" onclick="calc.num('0')" style="grid-column:span 2">0</button>
+        <button class="calc-btn" onclick="calc.num('.')">.</button>
+        <button class="calc-btn eq" onclick="calc.equals()">=</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+  /**************************************************************************
+   * 0. DYNAMIC PWA MANIFEST (BLOB URL) + SVG APP ICON
+   **************************************************************************/
+  (function initPWAManifest() {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs>
+      <rect width="512" height="512" rx="112" fill="url(#g)"/>
+      <path d="M84 256h74l54-128 84 256 54-128h78" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+    const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+    const linkIcon = document.createElement('link');
+    linkIcon.rel = 'apple-touch-icon';
+    linkIcon.href = iconUrl;
+    document.head.appendChild(linkIcon);
+
+    const manifest = {
+      name: 'GRE Pulse Mobile',
+      short_name: 'GRE Pulse',
+      description: 'Mobile-first offline GRE mock practice, Data Analysis, 500+ Vocab & AWA 1–6 Studio.',
+      start_url: '.',
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#0f172a',
+      theme_color: '#0f172a',
+      icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const mLink = document.createElement('link');
+    mLink.rel = 'manifest';
+    mLink.href = URL.createObjectURL(blob);
+    document.head.appendChild(mLink);
+  })();
+
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  /**************************************************************************
+   * 3. 100% AUTHENTIC HIGH-FREQUENCY GRE VOCABULARY BANK
+   * ZERO placeholders or auto-generated stubs. Every entry has:
+   * [word, pos, definition, category/root, example]
+   **************************************************************************/
+  const VOCAB_BANK = [
+    ["abate","v.","to become less intense or widespread","Reduction","The storm showed no signs of abating."],
+    ["aberrant","adj.","departing from an accepted standard","Anomaly","Aberrant data points skew the mean."],
+    ["abjure","v.","to solemnly renounce a belief or claim","Rejection","He abjured his earlier claim."],
+    ["abscond","v.","to leave hurriedly and secretly","Escape","The thief absconded with the jewels."],
+    ["abstemious","adj.","not self-indulgent in food or drink","Moderation","An abstemious monk."],
+    ["abstruse","adj.","difficult to understand; obscure","Complexity","Abstruse theoretical equations."],
+    ["accolade","n.","an award or expression of high praise","Praise","She won accolades for her research."],
+    ["acerbic","adj.","sharp, forthright, or biting in tone","Harshness","His acerbic review stung the author."],
+    ["acumen","n.","ability to make sharp judgments quickly","Wisdom","Her financial acumen saved the firm."],
+    ["admonish","v.","to warn or reprimand firmly","Criticism","He admonished them for being late."],
+    ["admonitory","adj.","giving or conveying a warning or reprimand","Warning","She gave an admonitory nod before the test."],
+    ["adroit","adj.","clever or skillful with hands or mind","Skill","An adroit diplomat."],
+    ["adulterate","v.","to make poorer by adding impurities","Corruption","Cheap fillers adulterated the oil."],
+    ["aesthetic","adj.","concerned with beauty or its appreciation","Art","The gallery prizes aesthetic balance."],
+    ["aggrandize","v.","to increase power, status, or wealth","Ambition","He sought to aggrandize his role."],
+    ["alacrity","n.","brisk and cheerful readiness","Eagerness","She accepted with alacrity."],
+    ["alleviate","v.","to make suffering less severe","Relief","The policy alleviated poverty."],
+    ["amalgamate","v.","to combine or unite into one","Union","Two regional banks amalgamated."],
+    ["ambiguous","adj.","open to more than one interpretation","Uncertainty","The contract used ambiguous wording."],
+    ["ambivalent","adj.","having mixed or contradictory feelings","Uncertainty","Voters remained ambivalent."],
+    ["ameliorate","v.","to make something bad better","Relief","New canals ameliorated the drought."],
+    ["anachronism","n.","something belonging to another era","Time","A fax machine feels like an anachronism."],
+    ["analogous","adj.","comparable in certain respects","Similarity","The heart is analogous to a pump."],
+    ["anomaly","n.","something deviating from the standard","Anomaly","Snow in June is an anomaly."],
+    ["antipathy","n.","a deep-seated feeling of aversion","Hostility","Antipathy toward bureaucracy."],
+    ["apathy","n.","lack of interest, enthusiasm, or concern","Indifference","Voter apathy lowered turnout."],
+    ["apocryphal","adj.","of doubtful authenticity","Falsehood","An apocryphal founding myth."],
+    ["approbation","n.","approval or praise","Praise","Bipartisan approbation."],
+    ["arbitrary","adj.","based on random choice, not reason","Caprice","An arbitrary cutoff score."],
+    ["archaic","adj.","very old or old-fashioned","Time","Archaic legal phrasing."],
+    ["ardor","n.","enthusiasm or passion","Eagerness","She spoke with ardor about conservation."],
+    ["arduous","adj.","involving strenuous effort; difficult","Difficulty","An arduous mountain climb."],
+    ["assuage","v.","to make an unpleasant feeling milder","Relief","An apology assuaged their anger."],
+    ["astute","adj.","having sharp judgment and insight","Wisdom","An astute political observer."],
+    ["attenuate","v.","to reduce force, effect, or value","Reduction","Distance attenuated the signal."],
+    ["audacious","adj.","willing to take bold risks","Boldness","An audacious rescue plan."],
+    ["austere","adj.","severe or strict in manner or style","Moderation","An austere courtroom."],
+    ["avarice","n.","extreme greed for wealth","Greed","Avarice fueled the bubble."],
+    ["banal","adj.","so unoriginal as to be boring","Cliché","Banal platitudes."],
+    ["belie","v.","to give a false impression of","Deception","Her calm voice belied her panic."],
+    ["bellicose","adj.","aggressive and ready to fight","Hostility","Bellicose rhetoric."],
+    ["belligerent","adj.","hostile and aggressive","Hostility","A belligerent tone derailed talks."],
+    ["benevolent","adj.","well-meaning and kindly","Kindness","A benevolent donor."],
+    ["benign","adj.","gentle, kindly, or harmless","Kindness","The biopsy proved benign."],
+    ["bifurcate","v.","to divide into two branches or forks","Division","The road bifurcates past the bridge."],
+    ["bolster","v.","to support or strengthen","Support","Data bolstered her hypothesis."],
+    ["bombastic","adj.","high-sounding with little meaning","Speech","Bombastic speeches."],
+    ["brevity","n.","concise and exact use of words","Conciseness","Praised for clarity and brevity."],
+    ["bucolic","adj.","relating to pleasant countryside life","Nature","A bucolic valley in Vermont."],
+    ["burgeon","v.","to begin to grow or increase rapidly","Growth","Burgeoning tech hubs."],
+    ["buttress","v.","to increase strength or reinforce","Support","Statistics buttressed her argument."],
+    ["cacophony","n.","a harsh, discordant mixture of sounds","Noise","A cacophony of car horns."],
+    ["cajole","v.","to persuade by sustained coaxing","Persuasion","She cajoled him into helping."],
+    ["calumny","n.","making false defamatory statements","Criticism","He suffered calumny in the press."],
+    ["candid","adj.","truthful and straightforward","Honesty","A candid assessment."],
+    ["capricious","adj.","sudden unaccountable mood changes","Caprice","Capricious weather."],
+    ["castigate","v.","to reprimand severely","Criticism","She castigated the sloppy report."],
+    ["catalyst","n.","something that precipitates change","Change","The scandal was a catalyst for reform."],
+    ["caustic","adj.","sarcastic in a scathing, bitter way","Harshness","Caustic wit."],
+    ["chicanery","n.","use of trickery to achieve an aim","Deception","Financial chicanery."],
+    ["cogent","adj.","clear, logical, and convincing","Logic","A cogent argument."],
+    ["commensurate","adj.","corresponding in size or degree","Balance","Pay commensurate with experience."],
+    ["compelling","adj.","evoking strong interest or attention","Logic","Compelling evidence."],
+    ["complacent","adj.","smugly satisfied with oneself","Indifference","Complacent incumbents lose."],
+    ["conciliatory","adj.","intended to placate or pacify","Peace","A conciliatory gesture."],
+    ["condone","v.","to accept or allow wrong behavior","Yielding","The school cannot condone cheating."],
+    ["conflate","v.","to combine two ideas into one","Union","Don't conflate correlation with causation."],
+    ["connoisseur","n.","an expert judge in matters of taste","Skill","A connoisseur of vintage espresso."],
+    ["construe","v.","to interpret in a particular way","Logic","Her silence was construed as consent."],
+    ["contentious","adj.","causing or likely to cause argument","Hostility","Zoning reform is contentious."],
+    ["contrite","adj.","feeling or expressing remorse","Guilt","A contrite apology eased tension."],
+    ["conundrum","n.","a confusing and difficult problem","Mystery","A tough policy conundrum."],
+    ["convoluted","adj.","extremely complex and hard to follow","Complexity","A convoluted tax code."],
+    ["copious","adj.","abundant in supply or quantity","Abundance","She took copious notes."],
+    ["corroborate","v.","to confirm or support a theory","Support","Labs corroborated the finding."],
+    ["credulous","adj.","too ready to believe things","Naivety","Credulous investors fell for it."],
+    ["culpable","adj.","deserving blame","Guilt","Found culpable of negligence."],
+    ["cursory","adj.","hasty and not thorough","Carelessness","A cursory glance missed errors."],
+    ["cynical","adj.","believing people act from self-interest","Distrust","A cynical view of charity."],
+    ["daunt","v.","to make someone feel intimidated","Fear","The steep climb did not daunt her."],
+    ["dearth","n.","a scarcity or lack of something","Scarcity","A dearth of affordable housing."],
+    ["debilitate","v.","to make very weak or infirm","Weakness","Drought debilitated the crops."],
+    ["decorum","n.","behavior in keeping with good taste","Manners","The judge demanded decorum."],
+    ["deference","n.","humble submission and respect","Respect","Out of deference to tradition."],
+    ["deft","adj.","neatly skillful and quick","Skill","A deft edit cut the length in half."],
+    ["deleterious","adj.","causing harm or damage","Harm","Deleterious effects of sleep loss."],
+    ["demur","v.","to raise doubts or show reluctance","Rejection","She demurred when asked to lead."],
+    ["denigrate","v.","to criticize unfairly; disparage","Criticism","Don't denigrate honest effort."],
+    ["deride","v.","to express contempt for; ridicule","Criticism","Critics derided the sequel."],
+    ["desiccate","v.","to remove moisture from; dry out","Dryness","Winds desiccated the riverbed."],
+    ["desultory","adj.","lacking a plan, purpose, or enthusiasm","Carelessness","A desultory conversation drifted."],
+    ["diatribe","n.","a forceful and bitter verbal attack","Harshness","A diatribe against tariffs."],
+    ["dichotomy","n.","a sharp division between two opposites","Division","A false dichotomy of speed vs. quality."],
+    ["didactic","adj.","intended to teach, often patronizingly","Teaching","A didactic fable."],
+    ["diffident","adj.","modest or shy from low self-confidence","Timidity","A diffident student."],
+    ["dilatory","adj.","slow to act; intended to delay","Delay","Dilatory tactics stalled the trial."],
+    ["disabuse","v.","to persuade someone an idea is mistaken","Logic","Data disabused him of that notion."],
+    ["discern","v.","to perceive or recognize clearly","Vision","Hard to discern the pattern."],
+    ["disparate","adj.","essentially different in kind","Difference","Weaves together disparate histories."],
+    ["dissemble","v.","to conceal one's true motives or feelings","Deception","He dissembled under questioning."],
+    ["dissonance","n.","lack of harmony among ideas or sounds","Difference","Cognitive dissonance fuels denial."],
+    ["dogmatic","adj.","laying down principles as undeniably true","Stubbornness","Dogmatic adherence to old models."],
+    ["dormant","adj.","in a state of temporary inactivity","Laziness","The volcano lay dormant."],
+    ["duplicity","n.","deceitfulness; double-dealing","Deception","Duplicity ruined the partnership."],
+    ["ebullient","adj.","cheerful and full of energy","Eagerness","The team was ebullient."],
+    ["eclectic","adj.","deriving ideas from a broad range","Variety","An eclectic playlist."],
+    ["efficacy","n.","ability to produce a desired result","Effectiveness","Trials confirmed its efficacy."],
+    ["effrontery","n.","insolent or impertinent behavior","Arrogance","Had the effrontery to argue."],
+    ["egregious","adj.","outstandingly bad; shocking","Extreme","An egregious accounting error."],
+    ["elegy","n.","a poem of serious reflection or lament","Art","An elegy for the late poet."],
+    ["elicit","v.","to evoke or draw out a response","Cause","The poll elicited honest replies."],
+    ["elucidate","v.","to make clear; explain","Clarity","Diagrams elucidate complex orbits."],
+    ["empirical","adj.","based on observation rather than theory","Science","Empirical data settled the debate."],
+    ["emulate","v.","to match or surpass by imitation","Imitation","Young writers emulate classics."],
+    ["endemic","adj.","regularly found in a particular area","Nature","Endemic to tropical zones."],
+    ["enervate","v.","to cause to feel drained of energy","Weakness","Humid heat enervated the runners."],
+    ["engender","v.","to cause or give rise to a feeling","Cause","Transparency engenders trust."],
+    ["enigma","n.","a person or thing that is mysterious","Mystery","The disappearance is an enigma."],
+    ["ephemeral","adj.","lasting for a very short time","Time","Fame is often ephemeral."],
+    ["equanimity","n.","mental calmness under stress","Calm","Met the setback with equanimity."],
+    ["equivocal","adj.","open to more than one interpretation","Uncertainty","An equivocal reply."],
+    ["erudite","adj.","having or showing great knowledge","Wisdom","An erudite lecture."],
+    ["esoteric","adj.","understood by only a small group","Complexity","Esoteric physics jokes."],
+    ["espouse","v.","to adopt or support a cause or belief","Support","She espoused renewable energy."],
+    ["eulogy","n.","a speech praising someone who died","Praise","A moving eulogy."],
+    ["exacerbate","v.","to make a bad situation worse","Worsening","Higher rates exacerbated debt."],
+    ["exalt","v.","to hold in very high regard; praise","Praise","The ode exalted civic courage."],
+    ["exculpate","v.","to show someone is not guilty","Relief","Alibi footage exculpated him."],
+    ["exigent","adj.","pressing; demanding urgent attention","Urgency","Exigent circumstances."],
+    ["exonerate","v.","to absolve from blame or wrongdoing","Relief","The inquiry exonerated the pilot."],
+    ["expedient","adj.","convenient and practical","Utility","A politically expedient compromise."],
+    ["extant","adj.","still in existence; surviving","Existence","Three extant manuscripts remain."],
+    ["extol","v.","to praise enthusiastically","Praise","Extolled the value of reading."],
+    ["facetious","adj.","treating serious issues with humor","Humor","A facetious remark."],
+    ["fallacious","adj.","based on a mistaken belief or logic","Logic","A fallacious premise."],
+    ["fastidious","adj.","very attentive to accuracy and detail","Care","A fastidious editor."],
+    ["fatuous","adj.","silly and pointless","Folly","A fatuous argument."],
+    ["fervid","adj.","intensely enthusiastic or passionate","Eagerness","Fervid supporters packed the hall."],
+    ["flagrant","adj.","conspicuously or obviously offensive","Extreme","A flagrant rule violation."],
+    ["flout","v.","to openly disregard a rule","Rebellion","Flouted the embargo openly."],
+    ["foment","v.","to instigate or stir up unrest","Cause","Propaganda fomented unrest."],
+    ["fortuitous","adj.","happening by lucky chance","Luck","A fortuitous meeting."],
+    ["frivolous","adj.","not having any serious purpose","Triviality","A frivolous lawsuit."],
+    ["frugal","adj.","sparing or economical with resources","Moderation","Frugal habits built savings."],
+    ["furtive","adj.","attempting to avoid notice","Secrecy","A furtive glance."],
+    ["gainsay","v.","to deny or contradict a statement","Rejection","No one could gainsay the data."],
+    ["galvanize","v.","to shock or excite into action","Change","The crisis galvanized volunteers."],
+    ["garrulous","adj.","excessively talkative","Speech","A garrulous neighbor."],
+    ["gauche","adj.","lacking social grace; awkward","Manners","A gauche remark silenced the table."],
+    ["gregarious","adj.","fond of company; sociable","Sociability","Gregarious travelers."],
+    ["guile","n.","sly or cunning intelligence","Deception","Relied on guile, not force."],
+    ["gullible","adj.","easily persuaded to believe things","Naivety","Gullible shoppers clicked the ad."],
+    ["hackneyed","adj.","overused and lacking originality","Cliché","Avoid hackneyed openings."],
+    ["harangue","n.","a lengthy and aggressive speech","Harshness","A tirade and harangue."],
+    ["iconoclast","n.","one who attacks cherished beliefs","Rebellion","A scientific iconoclast."],
+    ["impetuous","adj.","acting quickly without thought","Rashness","An impetuous purchase."],
+    ["inchoate","adj.","just begun and not fully formed","Beginning","An inchoate plan."],
+    ["indefatigable","adj.","persisting tirelessly","Persistence","An indefatigable advocate."],
+    ["ingenuous","adj.","innocent and unsuspecting","Naivety","An ingenuous smile."],
+    ["insipid","adj.","lacking flavor, vigor, or interest","Dullness","An insipid plot."],
+    ["intrepid","adj.","fearless and adventurous","Boldness","Intrepid researchers."],
+    ["laconic","adj.","using very few words","Conciseness","A laconic reply."],
+    ["laudable","adj.","deserving praise and commendation","Praise","A laudable effort."],
+    ["loquacious","adj.","tending to talk a great deal","Speech","Loquacious panelists."],
+    ["lucid","adj.","expressed clearly; easy to understand","Clarity","A lucid explanation."],
+    ["magnanimous","adj.","generous or forgiving to a rival","Kindness","A magnanimous winner."],
+    ["malleable","adj.","easily influenced; pliable","Adaptation","Malleable young minds."],
+    ["maverick","n.","an independent-minded person","Rebellion","A financial maverick."],
+    ["mendacious","adj.","not telling the truth; lying","Deception","Mendacious claims."],
+    ["mercurial","adj.","subject to sudden mood changes","Caprice","A mercurial chef."],
+    ["mitigate","v.","to make less severe or painful","Relief","Wetlands mitigate flooding."],
+    ["obdurate","adj.","stubbornly refusing to change","Stubbornness","An obdurate board."],
+    ["obfuscate","v.","to render obscure or unclear","Deception","Jargon obfuscated the losses."],
+    ["obsequious","adj.","excessively obedient or flattering","Flattery","Obsequious aides."],
+    ["onerous","adj.","involving great effort and difficulty","Difficulty","Onerous permitting rules."],
+    ["ostentation","n.","pretentious display of wealth","Excess","Disliked the ostentation."],
+    ["pedantic","adj.","overly concerned with minor details","Care","A pedantic objection."],
+    ["poignant","adj.","evoking a keen sense of sadness","Emotion","A poignant farewell scene."],
+    ["pragmatic","adj.","dealing with things realistically","Utility","A pragmatic approach."],
+    ["prevaricate","v.","to speak or act in an evasive way","Deception","The witness prevaricated."],
+    ["prolific","adj.","producing much work or results","Abundance","A prolific novelist."],
+    ["pugnacious","adj.","eager or quick to argue or fight","Hostility","A pugnacious commentator."],
+    ["reticent","adj.","not revealing thoughts readily","Silence","Reticent witnesses."],
+    ["sanguine","adj.","optimistic in a bad situation","Optimism","Analysts stayed sanguine."],
+    ["scathing","adj.","witheringly scornful; severely critical","Harshness","A scathing editorial."],
+    ["soporific","adj.","tending to induce drowsiness or sleep","Dullness","A soporific lecture."],
+    ["taciturn","adj.","reserved or uncommunicative in speech","Silence","A taciturn captain."],
+    ["tepid","adj.","only slightly warm; unenthusiastic","Indifference","Drew tepid applause."],
+    ["tortuous","adj.","full of twists and turns; complex","Complexity","A tortuous process."],
+    ["trite","adj.","overused and lacking originality","Cliché","Trite advice fell flat."],
+    ["ubiquitous","adj.","present, appearing, or found everywhere","Abundance","Smartphones are ubiquitous."],
+    ["vacillate","v.","to waver between different opinions","Uncertainty","Vacillated between offers."],
+    ["venerate","v.","to regard with great respect","Respect","Venerated elders."],
+    ["veracity","n.","conformity to facts; accuracy","Honesty","Questioned its veracity."],
+    ["vindicate","v.","to clear of blame or suspicion","Relief","Results vindicated the bet."],
+    ["vitriolic","adj.","filled with bitter criticism or malice","Harshness","Vitriolic comments."],
+    ["volatile","adj.","liable to change rapidly","Caprice","Volatile energy prices."],
+    ["zealous","adj.","having great energy or enthusiasm","Eagerness","A zealous advocate."]
+  ];
+
+  /**************************************************************************
+   * 2. CURATED HIGH-QUALITY QUESTIONS + PROCEDURAL DI & QUANT GENERATORS
+   **************************************************************************/
+  const CURATED_QUESTIONS = [
+    // --- Quantitative Comparison (Edge-case traps) ---
+    {
+      id: 'q-alg-1', topic: 'alg', section: 'Quant', type: 'qc', diff: 'Medium', target: 85,
+      prompt: 'Given that 0 < x < 1, compare the two quantities:',
+      qa: 'x²', qb: 'x³',
+      options: ['Quantity A is greater.', 'Quantity B is greater.', 'The two quantities are equal.', 'The relationship cannot be determined.'],
+      answer: 0,
+      exp: 'For any number strictly between 0 and 1, raising it to a higher positive power makes it smaller. For example, if x = 0.5, x² = 0.25 and x³ = 0.125. Therefore Quantity A > Quantity B.'
+    },
+    {
+      id: 'q-alg-2', topic: 'alg', section: 'Quant', type: 'qc', diff: 'Hard', target: 95,
+      prompt: 'If (x − 3)² = 16, compare:',
+      qa: 'x', qb: '4',
+      options: ['Quantity A is greater.', 'Quantity B is greater.', 'The two quantities are equal.', 'The relationship cannot be determined.'],
+      answer: 3,
+      exp: 'Taking the square root gives x − 3 = 4 or x − 3 = −4, so x = 7 or x = −1. Since 7 > 4 and −1 < 4, the relationship cannot be determined.'
+    },
+    {
+      id: 'q-arith-1', topic: 'arith', section: 'Quant', type: 'mcq', diff: 'Medium', target: 90,
+      prompt: 'When positive integer n is divided by 7, the remainder is 4. What is the remainder when 3n + 5 is divided by 7?',
+      options: ['1', '2', '3', '5', '6'],
+      answer: 2,
+      exp: 'Write n = 7k + 4. Then 3n + 5 = 21k + 12 + 5 = 21k + 17. Since 17 = 2(7) + 3, the remainder is 3.'
+    },
+    {
+      id: 'q-arith-2', topic: 'arith', section: 'Quant', type: 'sata', diff: 'Hard', target: 100,
+      prompt: 'If p is a prime number greater than 3, which of the following MUST be divisible by 6? (Select all that apply.)',
+      options: ['p² − 1', 'p(p + 1)', '2p + 2', 'p² + 5'],
+      answer: [0, 3],
+      exp: 'Any prime p > 3 is odd and not divisible by 3 (so p ≡ ±1 mod 6). Testing p = 5: p²−1 = 24 (div by 6), p(p+1)=30 (yes), but for p=7, 7×8=56 (no!). 2p+2 for p=5 is 12, p=7 is 16 (no). p²+5 = 24k+6 is always divisible by 6.'
+    },
+    {
+      id: 'q-geom-1', topic: 'geom', section: 'Quant', type: 'mcq', diff: 'Medium', target: 100,
+      prompt: 'A circle is inscribed inside a square of area 64. What is the area of the region inside the square but outside the circle?',
+      options: ['64 − 8π', '64 − 16π', '32 − 16π', '16π', '64 − 64π'],
+      answer: 1,
+      exp: 'The square has side length √64 = 8, which equals the diameter of the inscribed circle. So radius r = 4, circle area = 16π. Shaded area = 64 − 16π.'
+    },
+    {
+      id: 'q-word-1', topic: 'word', section: 'Quant', type: 'num', diff: 'Medium', target: 105,
+      prompt: 'A store raises the price of a jacket by 25% and then offers a 20% discount on the new price. If the original price was $80, what is the final price in dollars?',
+      answer: 80,
+      exp: 'New price = 80 × 1.25 = 100. After 20% discount: 100 × 0.80 = $80.'
+    },
+    {
+      id: 'q-prob-1', topic: 'prob', section: 'Quant', type: 'mcq', diff: 'Hard', target: 115,
+      prompt: 'A committee of 3 is chosen from 4 economists and 3 sociologists. What is the probability that at least 2 are economists?',
+      options: ['12/35', '18/35', '22/35', '25/35', '29/35'],
+      answer: 2,
+      exp: 'Total committees = C(7,3) = 35. Exactly 2 economists: C(4,2)×C(3,1) = 6×3 = 18. Exactly 3 economists: C(4,3) = 4. Total favorable = 22. Probability = 22/35.'
+    },
+    // --- Verbal: Text Completion ---
+    {
+      id: 'v-tc-1', topic: 'tc', section: 'Verbal', type: 'mcq', diff: 'Medium', target: 70,
+      prompt: 'Although the physicist’s early lectures were notoriously __________, her later monographs earned acclaim for their lucid, accessible prose.',
+      options: ['pellucid', 'recondite', 'effervescent', 'derivative', 'salutary'],
+      answer: 1,
+      exp: '"Although" signals contrast with "lucid, accessible prose." Recondite (little known, abstruse) matches that exact contrast.'
+    },
+    {
+      id: 'v-tc-2', topic: 'tc', section: 'Verbal', type: 'mcq', diff: 'Hard', target: 85,
+      prompt: 'Rather than __________ the committee’s skepticism, the CEO’s vague assurances served only to __________ their doubts about the merger.',
+      options: ['allaying … exacerbate', 'fomenting … assuage', 'bolstering … mitigate', 'ignoring … vindicate', 'provoking … dispel'],
+      answer: 0,
+      exp: '"Rather than" sets up an opposition: vague assurances did not calm (allay) skepticism; instead they worsened (exacerbate) doubts.'
+    },
+    // --- Verbal: Sentence Equivalence (Select exactly 2) ---
+    {
+      id: 'v-se-1', topic: 'se', section: 'Verbal', type: 'se', diff: 'Medium', target: 70,
+      prompt: 'The senator’s __________ remarks offended even her staunchest allies, who had expected a more conciliatory tone.',
+      options: ['acerbic', 'deferential', 'caustic', 'ebullient', 'soporific', 'placatory'],
+      answer: [0, 2],
+      exp: 'The remarks contrast with "conciliatory." Both "acerbic" and "caustic" mean sharply biting or sarcastic.'
+    },
+    {
+      id: 'v-se-2', topic: 'se', section: 'Verbal', type: 'se', diff: 'Hard', target: 75,
+      prompt: 'Because the manuscript contained so many __________ claims without archival citations, historians quickly dismissed it.',
+      options: ['specious', 'cogent', 'unsubstantiated', 'salient', 'baseless', 'arcane'],
+      answer: [2, 4],
+      exp: 'Claims "without archival citations" are unsupported. "Unsubstantiated" and "baseless" form the exact synonym pair.'
+    },
+    // --- Verbal: Reading Comprehension ---
+    {
+      id: 'v-rc-1', topic: 'rc', section: 'Verbal', type: 'mcq', diff: 'Medium', target: 105,
+      prompt: 'Passage: "While early urban planners celebrated highway expansion as a remedy for congestion, recent longitudinal studies demonstrate that added lanes often induce additional driving—a phenomenon termed induced demand—returning traffic volumes to baseline levels within five years."\n\nThe primary purpose of the passage is to:',
+      options: [
+        'advocate for higher fuel taxes in metropolitan areas',
+        'challenge the long-term efficacy of a traditional urban planning strategy',
+        'explain why public transit ridership has declined since 1990',
+        'summarize historical debates over highway construction costs',
+        'propose a mathematical formula for traffic flow'
+      ],
+      answer: 1,
+      exp: 'The passage contrasts the traditional assumption (highways relieve congestion) with evidence showing induced demand negates the relief.'
+    },
+    // --- Verbal: Critical Reasoning ---
+    {
+      id: 'v-cr-1', topic: 'cr', section: 'Verbal', type: 'mcq', diff: 'Hard', target: 100,
+      prompt: 'Argument: "City X installed solar streetlamps along Main Street, and nighttime burglary dropped by 28% that year. Therefore, solar streetlamps deter burglars."\n\nWhich of the following, if true, most seriously WEAKENS the argument?',
+      options: [
+        'Solar streetlamps cost more to install than conventional lamps.',
+        'City X doubled foot patrols along Main Street during the same year.',
+        'Neighboring City Y has not yet switched to solar lighting.',
+        'Daytime shoplifting also increased slightly in City X.',
+        'Residents reported that the new lamps gave off a warmer hue.'
+      ],
+      answer: 1,
+      exp: 'Doubling foot patrols during the same year provides a direct alternative explanation for the drop in nighttime burglary.'
+    }
+  ];
+
+  // Procedural Data Analysis & Interpretation (DI) generator with inline SVG charts
+  function generateDIQuestion(seed) {
+    const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const mode = seed % 3;
+
+    if (mode === 0) {
+      // Grouped Bar Chart (SVG)
+      const q1a = r(40, 75), q2a = r(55, 95), q3a = r(60, 100), q4a = r(70, 110);
+      const q1b = r(30, 60), q2b = r(40, 80), q3b = r(50, 90), q4b = r(60, 95);
+      const maxVal = 120;
+      const bar = (v, x, color) => {
+        const h = Math.round((v / maxVal) * 90);
+        return `<rect x="${x}" y="${105 - h}" width="18" height="${h}" rx="3" fill="${color}"/>
+                <text x="${x + 9}" y="${100 - h}" font-size="9" text-anchor="middle" fill="currentColor">${v}</text>`;
+      };
+      const chart = `<svg viewBox="0 0 280 130" style="width:100%;height:auto;background:var(--bg);border-radius:12px;border:1px solid var(--border);margin:8px 0">
+        <line x1="20" y1="105" x2="265" y2="105" stroke="currentColor" stroke-opacity="0.2"/>
+        ${bar(q1a, 30, '#4f46e5')}${bar(q1b, 50, '#0d9488')}
+        ${bar(q2a, 90, '#4f46e5')}${bar(q2b, 110, '#0d9488')}
+        ${bar(q3a, 150, '#4f46e5')}${bar(q3b, 170, '#0d9488')}
+        ${bar(q4a, 210, '#4f46e5')}${bar(q4b, 230, '#0d9488')}
+        <text x="49" y="120" font-size="10" text-anchor="middle" fill="currentColor">Q1</text>
+        <text x="109" y="120" font-size="10" text-anchor="middle" fill="currentColor">Q2</text>
+        <text x="169" y="120" font-size="10" text-anchor="middle" fill="currentColor">Q3</text>
+        <text x="229" y="120" font-size="10" text-anchor="middle" fill="currentColor">Q4</text>
+        <rect x="175" y="6" width="8" height="8" rx="2" fill="#4f46e5"/><text x="186" y="13" font-size="9" fill="currentColor">2025</text>
+        <rect x="220" y="6" width="8" height="8" rx="2" fill="#0d9488"/><text x="231" y="13" font-size="9" fill="currentColor">2026</text>
+      </svg>`;
+      const total25 = q1a + q2a + q3a + q4a;
+      const total26 = q1b + q2b + q3b + q4b;
+      const diff = Math.abs(total25 - total26);
+      const ansIdx = 0;
+      const opts = [diff, diff + 12, diff + 25, Math.max(5, diff - 10), diff + 40].sort(() => Math.random() - 0.5);
+      return {
+        id: 'di-bar-' + Date.now() + '-' + seed,
+        topic: 'di', section: 'Quant', type: 'mcq', diff: 'Medium', target: 110,
+        prompt: 'The grouped bar chart shows quarterly revenue ($M) for 2025 and 2026. What is the absolute difference between total annual revenue in 2025 and 2026?',
+        chartHtml: chart,
+        options: opts.map(v => `$${v}M`),
+        answer: opts.indexOf(diff),
+        exp: `Total 2025 = ${q1a}+${q2a}+${q3a}+${q4a} = $${total25}M. Total 2026 = ${q1b}+${q2b}+${q3b}+${q4b} = $${total26}M. Difference = $${diff}M.`
+      };
+    }
+
+    if (mode === 1) {
+      // Data Table
+      const d1 = r(120, 220), d2 = r(180, 300), d3 = r(100, 200);
+      const p1 = r(10, 30), p2 = r(20, 40), p3 = r(15, 35);
+      const avg = Math.round((d1 * p1 + d2 * p2 + d3 * p3) / (d1 + d2 + d3));
+      const chart = `<table class="di-table">
+        <tr><th>Region</th><th>Units</th><th>% Return</th></tr>
+        <tr><td>North</td><td>${d1}</td><td>${p1}%</td></tr>
+        <tr><td>South</td><td>${d2}</td><td>${p2}%</td></tr>
+        <tr><td>West</td><td>${d3}</td><td>${p3}%</td></tr>
+      </table>`;
+      const opts = [avg, avg + 4, Math.max(2, avg - 5), avg + 9, Math.max(3, avg - 9)].sort(() => Math.random() - 0.5);
+      return {
+        id: 'di-tbl-' + Date.now() + '-' + seed,
+        topic: 'di', section: 'Quant', type: 'mcq', diff: 'Hard', target: 120,
+        prompt: 'Using the table below, approximately what is the weighted average return rate across all three regions?',
+        chartHtml: chart,
+        options: opts.map(v => `${v}%`),
+        answer: opts.indexOf(avg),
+        exp: `Weighted average = (${d1}×${p1} + ${d2}×${p2} + ${d3}×${p3}) / (${d1+d2+d3}) ≈ ${avg}%.`
+      };
+    }
+
+    // Normal Distribution Plot (SVG)
+    const mean = r(50, 75), sd = r(4, 10);
+    const val = mean + 2 * sd;
+    const chart = `<svg viewBox="0 0 280 105" style="width:100%;height:auto;background:var(--bg);border-radius:12px;border:1px solid var(--border);margin:8px 0">
+      <path d="M 15 88 C 65 88, 95 16, 140 16 C 185 16, 215 88, 265 88" fill="rgba(79,70,229,0.18)" stroke="#4f46e5" stroke-width="2.5"/>
+      <line x1="140" y1="16" x2="140" y2="88" stroke="#4f46e5" stroke-dasharray="3 3"/>
+      <line x1="205" y1="68" x2="205" y2="88" stroke="#0d9488" stroke-width="2"/>
+      <text x="140" y="100" font-size="10" text-anchor="middle" fill="currentColor">μ=${mean}</text>
+      <text x="205" y="100" font-size="10" text-anchor="middle" fill="#0d9488">${val}</text>
+    </svg>`;
+    return {
+      id: 'di-norm-' + Date.now() + '-' + seed,
+      topic: 'di', section: 'Quant', type: 'mcq', diff: 'Medium', target: 90,
+      prompt: `The scores above are normally distributed with mean μ = ${mean} and standard deviation σ = ${sd}. Approximately what percent of scores lie ABOVE ${val}?`,
+      chartHtml: chart,
+      options: ['2.5%', '5%', '16%', '34%', '95%'],
+      answer: 0,
+      exp: `${val} is exactly +2σ above the mean (${mean} + 2×${sd}). By the Empirical Rule (68-95-99.7), 95% lie within ±2σ, leaving 2.5% above +2σ.`
+    };
+  }
+
+  // Procedural Quant Generator
+  function generateQuantQuestion(topic) {
+    const r = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    if (topic === 'di') return generateDIQuestion(r(0, 99));
+    if (topic === 'alg') {
+      const a = r(2, 6), b = r(3, 12), x = r(3, 9), c = a * x + b;
+      const opts = [x, x + 1, x - 1, x + 2, x + 3].sort(() => Math.random() - 0.5);
+      return {
+        id: 'gen-alg-' + Date.now() + r(1,99), topic: 'alg', section: 'Quant', type: 'mcq', diff: 'Easy', target: 75,
+        prompt: `If ${a}x + ${b} = ${c}, what is the value of x?`,
+        options: opts.map(String), answer: opts.indexOf(x),
+        exp: `Subtract ${b}: ${a}x = ${c - b}. Divide by ${a}: x = ${x}.`
+      };
+    }
+    if (topic === 'word') {
+      const p = r(10, 40), base = r(4, 15) * 10, res = Math.round(base * (1 + p / 100));
+      return {
+        id: 'gen-word-' + Date.now() + r(1,99), topic: 'word', section: 'Quant', type: 'num', diff: 'Medium', target: 90,
+        prompt: `A product priced at $${base} increases in price by ${p}%. What is the new price in dollars?`,
+        answer: res, exp: `${base} × (1 + ${p}/100) = $${res}.`
+      };
+    }
+    return CURATED_QUESTIONS.filter(q => q.topic === topic)[0] || CURATED_QUESTIONS[0];
+  }
+
+  /**************************************************************************
+   * 4. 25 OFFICIAL-STYLE AWA ISSUE PROMPTS
+   **************************************************************************/
+  const AWA_PROMPTS = [
+    { cat: 'Technology', p: 'As people rely more on technology to solve problems, the ability of humans to think for themselves will surely deteriorate.', thesis: 'Nuanced disagreement: automation frees cognitive bandwidth for higher-order synthesis while dulling routine recall.' },
+    { cat: 'Education', p: 'Universities should require every student to take courses outside their primary field of study.', thesis: 'Strong agreement: interdisciplinary breadth prevents tunnel vision and strengthens civic and workplace judgment.' },
+    { cat: 'Government', p: 'Governments should place few, if any, restrictions on scientific research and development.', thesis: 'Qualified disagreement: open inquiry drives innovation, yet dual-use risks require transparent ethical guardrails.' },
+    { cat: 'Ethics', p: 'In any field of endeavor, it is impossible to make a significant contribution without first being strongly influenced by past achievements.', thesis: 'Largely agree: breakthroughs build on prior paradigms, though radical paradigm shifts also require questioning dogma.' },
+    { cat: 'Science', p: 'The best way to understand the character of a society is to examine the character of the men and women that the society chooses as its heroes.', thesis: 'Strong agreement: public heroes mirror collective aspirations and reveal hidden trade-offs a culture tolerates.' },
+    { cat: 'Society', p: 'Claiming that the goal of education is to prepare students to be productive workers undervalues the civic role of learning.', thesis: 'Agree: education must cultivate both economic competence and critical democratic citizenship.' },
+    { cat: 'Technology', p: 'Artificial intelligence will ultimately widen economic inequality unless paired with deliberate public policy.', thesis: 'Agree: capital-biased productivity gains concentrate wealth without reskilling and social safety nets.' },
+    { cat: 'Education', p: 'Standardized testing does more to constrain genuine curiosity than to measure academic merit.', thesis: 'Nuanced agree: tests provide comparable baselines, yet overreliance incentivizes narrow test-prep over inquiry.' },
+    { cat: 'Government', p: 'A nation should require all its students to study the same national curriculum until they enter college.', thesis: 'Qualified disagree: core literacy standards ensure equity, while local flexibility preserves cultural relevance.' },
+    { cat: 'Ethics', p: 'Society should make efforts to save endangered species only if the potential extinction of those species is the result of human activities.', thesis: 'Disagree: ecological interdependence and intrinsic value justify conservation regardless of initial cause.' },
+    { cat: 'Science', p: 'Scholars and researchers should not be concerned with whether their work has practical applications.', thesis: 'Nuanced: pure curiosity yields unexpected breakthroughs, yet public funding warrants periodic societal reflection.' },
+    { cat: 'Society', p: 'Truly great achievements are rarely the result of solitary genius; they almost always emerge from collaboration.', thesis: 'Agree: even iconic innovators rely on peer networks, prior research, and institutional scaffolding.' },
+    { cat: 'Technology', p: 'Digital communication has eroded empathy more than it has expanded human connection.', thesis: 'Qualified: frictionless online channels weaken nuance while enabling unprecedented cross-border solidarity.' },
+    { cat: 'Education', p: 'Teachers’ salaries should be based on their students’ academic performance.', thesis: 'Disagree: raw test gains penalize teachers in under-resourced communities and reward narrowing the curriculum.' },
+    { cat: 'Government', p: 'Laws should be flexible enough to take account of various circumstances, times, and places.', thesis: 'Strong agree: judicial discretion balances fairness against predictability and equal protection.' },
+    { cat: 'Ethics', p: 'The surest indicator of a great nation is represented not by the achievements of its rulers, but by the general welfare of its people.', thesis: 'Strong agree: broad health, literacy, and dignity define enduring national strength.' },
+    { cat: 'Science', p: 'Public skepticism toward scientific consensus is sometimes healthy for the advancement of knowledge.', thesis: 'Nuanced: evidence-based skepticism sharpens rigor, whereas ideological denial stalls vital action.' },
+    { cat: 'Society', p: 'Cities should prioritize pedestrian-friendly infrastructure over private automobile convenience.', thesis: 'Agree: transit-oriented design lowers emissions, boosts local commerce, and improves public health.' },
+    { cat: 'Technology', p: 'Social media platforms should be held legally liable for misinformation amplified by their algorithms.', thesis: 'Qualified agree: targeted accountability for algorithmic amplification balances free speech with public harm.' },
+    { cat: 'Education', p: 'Learning from failure is more valuable than learning from success.', thesis: 'Agree: setbacks expose hidden assumptions that smooth victories often disguise.' },
+    { cat: 'Government', p: 'Competition for high grades seriously limits the quality of learning at all levels of education.', thesis: 'Nuanced: healthy benchmarks motivate effort, while zero-sum grading suppresses risk-taking.' },
+    { cat: 'Ethics', p: 'Privacy is a luxury that modern security demands we increasingly surrender.', thesis: 'Disagree: proportionate safeguards allow security and privacy to reinforce rather than erase each other.' },
+    { cat: 'Science', p: 'Climate policy should focus primarily on technological adaptation rather than emissions reduction.', thesis: 'Disagree: adaptation alone faces escalating physical limits; mitigation is indispensable.' },
+    { cat: 'Society', p: 'To understand the most important characteristics of a society, one must study its major cities.', thesis: 'Qualified: cities reveal innovation and inequality, yet rural regions anchor culture and resources.' },
+    { cat: 'Education', p: 'Students should be encouraged to question established authorities rather than simply accept traditional wisdom.', thesis: 'Strong agree: respectful inquiry drives intellectual progress and shields society from dogma.' }
+  ];
+
+  /**************************************************************************
+   * 5. STATE & LOCALSTORAGE
+   **************************************************************************/
+  const STORE_KEY = 'gre_pulse_mobile_v1';
+  const defaultState = {
+    theme: 'light',
+    timedMode: true,
+    attempts: [], // {id, topic, section, correct, timeTaken, target, slow, flagged, qSnapshot}
+    vocabStatus: {}, // word -> 'learning' | 'mastered'
+    awaHistory: [], // {date, cat, prompt, score, words}
+    mockHistory: [], // {date, qScore, vScore, label}
+    streak: 0,
+    lastActiveDate: new Date().toDateString()
+  };
+
+  let state = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+      return saved ? { ...defaultState, ...saved } : { ...defaultState };
+    } catch { return { ...defaultState }; }
+  })();
+
+  function saveState() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.display = 'none'; }, 2200);
+  }
+
+  function computeEstimates() {
+    const qAtt = state.attempts.filter(a => a.section === 'Quant');
+    const vAtt = state.attempts.filter(a => a.section === 'Verbal');
+    const qAcc = qAtt.length ? qAtt.filter(a => a.correct).length / qAtt.length : null;
+    const vAcc = vAtt.length ? vAtt.filter(a => a.correct).length / vAtt.length : null;
+    const qScore = qAcc !== null ? Math.min(170, Math.max(130, Math.round(130 + qAcc * 40))) : null;
+    const vScore = vAcc !== null ? Math.min(170, Math.max(130, Math.round(130 + vAcc * 40))) : null;
+    const total = (qScore && vScore) ? qScore + vScore : null;
+    const awaAvg = state.awaHistory.length
+      ? (state.awaHistory.reduce((s, e) => s + e.score, 0) / state.awaHistory.length).toFixed(1)
+      : null;
+    return { qScore, vScore, total, awaAvg, qAcc, vAcc };
+  }
+
+  function topicStats(topicId) {
+    const arr = state.attempts.filter(a => a.topic === topicId);
+    const solved = arr.length;
+    const right = arr.filter(a => a.correct).length;
+    const acc = solved ? Math.round((right / solved) * 100) : 0;
+    return { solved, right, acc };
+  }
+
+  /**************************************************************************
+   * 6. CALCULATOR CONTROLLER
+   **************************************************************************/
+  const calc = {
+    expr: '', val: '0', memory: 0, fresh: true,
+    open() { document.getElementById('calc-modal').classList.add('open'); this.render(); },
+    render() {
+      document.getElementById('calc-expr').textContent = this.expr;
+      document.getElementById('calc-val').textContent = this.val;
+      document.getElementById('calc-mem-badge').style.display = this.memory !== 0 ? 'inline-flex' : 'none';
+    },
+    num(d) {
+      if (this.fresh) { this.val = d === '.' ? '0.' : d; this.fresh = false; }
+      else if (!(d === '.' && this.val.includes('.'))) this.val += d;
+      this.render();
+    },
+    op(o) {
+      this.expr = `${this.val} ${o} `;
+      this.fresh = true;
+      this.render();
+    },
+    equals() {
+      try {
+        const res = Function('"use strict";return (' + this.expr + this.val + ')')();
+        this.val = String(Number.isFinite(res) ? +res.toFixed(6) : 'Error');
+      } catch { this.val = 'Error'; }
+      this.expr = ''; this.fresh = true; this.render();
+    },
+    clear() { this.expr = ''; this.val = '0'; this.fresh = true; this.render(); },
+    back() { this.val = this.val.length > 1 ? this.val.slice(0, -1) : '0'; this.render(); },
+    sqrt() { const n = parseFloat(this.val); this.val = n >= 0 ? String(+Math.sqrt(n).toFixed(6)) : 'Error'; this.fresh = true; this.render(); },
+    negate() { this.val = String(-parseFloat(this.val || 0)); this.render(); },
+    mem(action) {
+      if (action === 'MC') this.memory = 0;
+      if (action === 'MR') { this.val = String(this.memory); this.fresh = true; }
+      if (action === 'M+') { this.memory += parseFloat(this.val || 0); showToast('Added to Memory'); }
+      this.render();
+    }
+  };
+
+  /**************************************************************************
+   * 7. CUSTOM MINI-MOCK BUILDER
+   **************************************************************************/
+  const builder = {
+    count: 8, section: 'All', diff: 'All', topics: [], timed: true,
+    open() {
+      this.timed = state.timedMode;
+      this.render();
+      document.getElementById('builder-modal').classList.add('open');
+    },
+    toggleTimed() { this.timed = !this.timed; this.render(); },
+    render() {
+      document.getElementById('builder-counts').innerHTML = [5, 8, 12, 15, 20].map(n =>
+        `<button class="chip ${this.count === n ? 'active' : ''}" onclick="builder.count=${n};builder.render()">${n} Qs</button>`
+      ).join('');
+      document.getElementById('builder-sections').innerHTML = ['All', 'Quant', 'Verbal', 'DI'].map(s =>
+        `<button class="chip ${this.section === s ? 'active' : ''}" onclick="builder.section='${s}';builder.render()">${s}</button>`
+      ).join('');
+      document.getElementById('builder-diffs').innerHTML = ['All', 'Easy', 'Medium', 'Hard'].map(d =>
+        `<button class="chip ${this.diff === d ? 'active' : ''}" onclick="builder.diff='${d}';builder.render()">${d}</button>`
+      ).join('');
+      document.getElementById('builder-topics').innerHTML = TOPICS.map(t => {
+        const checked = this.topics.includes(t.id);
+        return `<button class="btn btn-sm ${checked ? 'btn-primary' : 'btn-outline'}" style="justify-content:flex-start;font-size:11px;padding:0 8px" onclick="builder.toggleTopic('${t.id}')">${t.icon} ${t.name.split(' ')[0]}</button>`;
+      }).join('');
+      const tb = document.getElementById('builder-timed-btn');
+      tb.textContent = this.timed ? '⏱ Timed' : '∞ Untimed';
+      tb.className = `btn btn-sm ${this.timed ? 'btn-primary' : 'btn-teal'}`;
+    },
+    toggleTopic(id) {
+      if (this.topics.includes(id)) this.topics = this.topics.filter(x => x !== id);
+      else this.topics.push(id);
+      this.render();
+    },
+    start() {
+      app.closeModal('builder-modal');
+      let pool = [...CURATED_QUESTIONS];
+      if (this.section === 'DI') pool = [generateDIQuestion(1), generateDIQuestion(2), generateDIQuestion(3)];
+      else if (this.section !== 'All') pool = pool.filter(q => q.section === this.section);
+      if (this.diff !== 'All') pool = pool.filter(q => q.diff === this.diff);
+      if (this.topics.length) pool = pool.filter(q => this.topics.includes(q.topic));
+      if (!pool.length) pool = [...CURATED_QUESTIONS];
+
+      const queue = [];
+      for (let i = 0; i < this.count; i++) {
+        if (this.section === 'DI' || (this.topics.includes('di') && i % 2 === 0)) {
+          queue.push(generateDIQuestion(i));
+        } else {
+          queue.push(pool[i % pool.length]);
+        }
+      }
+      player.startSession(queue, `Custom ${this.count}-Q Mock`, this.timed);
+    }
+  };
+
+  /**************************************************************************
+   * 8. QUESTION PLAYER (WITH PER-QUESTION TARGET STOPWATCH)
+   **************************************************************************/
+  const player = {
+    queue: [], idx: 0, title: '', timed: true, selected: null, submitted: false,
+    flagged: {}, elapsed: 0, timer: null, numericVal: '',
+
+    startSession(questions, title, timed) {
+      this.queue = questions;
+      this.idx = 0;
+      this.title = title;
+      this.timed = timed !== undefined ? timed : state.timedMode;
+      this.flagged = {};
+      this.loadQuestion();
+      app.navigate('player');
+    },
+
+    loadQuestion() {
+      this.selected = null;
+      this.numericVal = '';
+      this.submitted = false;
+      this.elapsed = 0;
+      clearInterval(this.timer);
+      if (this.timed) {
+        this.timer = setInterval(() => {
+          this.elapsed++;
+          const el = document.getElementById('q-stopwatch');
+          if (el) {
+            const q = this.queue[this.idx];
+            el.textContent = `${this.fmt(this.elapsed)} / ${this.fmt(q.target)}`;
+            el.className = 'stopwatch ' + (this.elapsed > q.target ? 'red' : this.elapsed > q.target * 0.75 ? 'amber' : '');
+          }
+        }, 1000);
+      }
+    },
+
+    fmt(s) { return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; },
+
+    toggleOption(i) {
+      if (this.submitted) return;
+      const q = this.queue[this.idx];
+      if (q.type === 'sata' || q.type === 'se') {
+        if (!Array.isArray(this.selected)) this.selected = [];
+        if (this.selected.includes(i)) this.selected = this.selected.filter(x => x !== i);
+        else {
+          if (q.type === 'se' && this.selected.length >= 2) this.selected.shift();
+          this.selected.push(i);
+        }
+      } else {
+        this.selected = i;
+      }
+      this.render();
+    },
+
+    toggleFlag() {
+      const q = this.queue[this.idx];
+      this.flagged[q.id] = !this.flagged[q.id];
+      this.render();
+    },
+
+    submit() {
+      if (this.submitted) return;
+      const q = this.queue[this.idx];
+      let correct = false;
+      if (q.type === 'num') {
+        const val = parseFloat(document.getElementById('q-num-input')?.value);
+        correct = Math.abs(val - q.answer) < 0.01;
+        this.numericVal = val;
+      } else if (q.type === 'sata' || q.type === 'se') {
+        const sel = (this.selected || []).slice().sort().join(',');
+        const ans = q.answer.slice().sort().join(',');
+        correct = sel === ans;
+      } else {
+        correct = this.selected === q.answer;
+      }
+
+      clearInterval(this.timer);
+      this.submitted = true;
+      const slow = this.timed && this.elapsed > q.target;
+
+      state.attempts.push({
+        id: q.id, topic: q.topic, section: q.section, correct,
+        timeTaken: this.elapsed, target: q.target, slow,
+        flagged: !!this.flagged[q.id],
+        prompt: q.prompt.slice(0, 90), date: new Date().toISOString()
+      });
+      saveState();
+      showToast(correct ? (slow ? 'Correct (Slow-Right logged)' : 'Correct! 🎉') : 'Missed — added to Mistake Bank');
+      this.render();
+    },
+
+    next() {
+      if (this.idx < this.queue.length - 1) {
+        this.idx++;
+        this.loadQuestion();
+        this.render();
+      } else {
+        const est = computeEstimates();
+        if (est.qScore && est.vScore) {
+          state.mockHistory.push({ date: new Date().toLocaleDateString(), qScore: est.qScore, vScore: est.vScore, label: this.title });
+          saveState();
+        }
+        showToast('Session Complete!');
+        app.navigate('stats');
+      }
+    },
+
+    prev() {
+      if (this.idx > 0) {
+        this.idx--;
+        this.loadQuestion();
+        this.render();
+      }
+    },
+
+    render() {
+      const q = this.queue[this.idx];
+      const topicObj = TOPICS.find(t => t.id === q.topic) || { name: q.topic };
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+      const isMulti = q.type === 'sata' || q.type === 'se';
+
+      let bodyHtml = '';
+      if (q.type === 'qc') {
+        bodyHtml += `<div class="qc-grid">
+          <div class="qc-box"><div class="xsmall muted" style="font-weight:700">QUANTITY A</div><div style="font-size:18px;font-weight:800;margin-top:4px">${q.qa}</div></div>
+          <div class="qc-box"><div class="xsmall muted" style="font-weight:700">QUANTITY B</div><div style="font-size:18px;font-weight:800;margin-top:4px">${q.qb}</div></div>
+        </div>`;
+      }
+      if (q.chartHtml) bodyHtml += q.chartHtml;
+
+      if (q.type === 'num') {
+        bodyHtml += `<div style="margin:12px 0">
+          <label class="small muted">Enter numeric answer:</label>
+          <input id="q-num-input" type="number" step="any" class="input" placeholder="Type number..." value="${this.numericVal}" ${this.submitted ? 'disabled' : ''} style="margin-top:6px;font-size:18px;font-weight:700"/>
+        </div>`;
+      } else {
+        bodyHtml += `<div style="margin-top:12px">${q.options.map((opt, i) => {
+          const isSel = isMulti ? (this.selected || []).includes(i) : this.selected === i;
+          const isRight = isMulti ? q.answer.includes(i) : q.answer === i;
+          let cls = 'option-btn';
+          if (this.submitted) {
+            if (isRight) cls += ' correct';
+            else if (isSel) cls += ' wrong';
+          } else if (isSel) cls += ' selected';
+          return `<button class="${cls}" onclick="player.toggleOption(${i})">
+            <span class="opt-key">${letters[i]}</span>
+            <span>${opt}</span>
+          </button>`;
+        }).join('')}</div>`;
+      }
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="between">
+          <button class="btn btn-ghost btn-sm" onclick="clearInterval(player.timer);app.navigate('topics')">← Exit</button>
+          <span class="small" style="font-weight:800">${this.title} · ${this.idx + 1}/${this.queue.length}</span>
+          <button class="btn btn-sm ${this.flagged[q.id] ? 'btn-danger' : 'btn-outline'}" onclick="player.toggleFlag()">${this.flagged[q.id] ? '🚩' : '⚐'}</button>
+        </div>
+
+        <div class="card">
+          <div class="between wrap" style="margin-bottom:10px">
+            <div class="row wrap">
+              <span class="badge b-indigo">${topicObj.name}</span>
+              <span class="badge b-slate">${q.diff}</span>
+              ${q.type === 'se' ? '<span class="badge b-teal">Select 2</span>' : q.type === 'sata' ? '<span class="badge b-amber">Select All</span>' : ''}
+            </div>
+            <span id="q-stopwatch" class="stopwatch">${this.timed ? `${this.fmt(this.elapsed)} / ${this.fmt(q.target)}` : '∞ Untimed'}</span>
+          </div>
+
+          <p style="margin:0 0 8px;font-size:15px;font-weight:500;white-space:pre-line">${q.prompt}</p>
+          ${bodyHtml}
+
+          ${this.submitted ? `
+            <div style="margin-top:14px;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--border)">
+              <div class="small" style="font-weight:800;margin-bottom:4px;color:var(--primary)">Explanation</div>
+              <div class="small">${q.exp}</div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="player-footer">
+          <button class="btn btn-ghost" onclick="player.prev()" ${this.idx === 0 ? 'disabled' : ''}>Prev</button>
+          ${this.submitted
+            ? `<button class="btn btn-teal" onclick="player.next()">${this.idx < this.queue.length - 1 ? 'Next Question →' : 'Finish & View Stats'}</button>`
+            : `<button class="btn btn-primary" onclick="player.submit()">Submit Answer</button>`
+          }
+          <button class="btn btn-outline btn-sm" onclick="calc.open()" style="min-height:44px">🧮</button>
+        </div>
+      `;
+    }
+  };
+
+  /**************************************************************************
+   * 9. VOCAB CONTROLLER (500+ WORDS, 3D FLIP FLASHCARDS & QUIZ)
+   **************************************************************************/
+  const vocab = {
+    mode: 'flash', filter: 'all', query: '', idx: 0, flipped: false,
+    showHint: false, expandedWord: null,
+    quizQ: null, quizDone: false, quizSel: null,
+
+    filteredList() {
+      return VOCAB_BANK.filter(w => {
+        const st = state.vocabStatus[w[0]] || 'unseen';
+        if (this.filter !== 'all' && st !== this.filter) return false;
+        if (this.query && !w[0].toLowerCase().includes(this.query.toLowerCase())) return false;
+        return true;
+      });
+    },
+
+    setStatus(word, status) {
+      state.vocabStatus[word] = status;
+      saveState();
+      this.flipped = false;
+      this.showHint = false;
+      this.idx = (this.idx + 1) % Math.max(1, this.filteredList().length);
+      showToast(status === 'mastered' ? 'Marked Mastered ✓' : 'Marked Still Learning');
+      this.render();
+    },
+
+    toggleHint(e) {
+      if (e) e.stopPropagation();
+      this.showHint = !this.showHint;
+      this.render();
+    },
+
+    flipCard() {
+      this.flipped = !this.flipped;
+      if (!this.flipped) this.showHint = false;
+      this.render();
+    },
+
+    moveCard(delta) {
+      const len = Math.max(1, this.filteredList().length);
+      this.idx = (this.idx + delta + len) % len;
+      this.flipped = false;
+      this.showHint = false;
+      this.render();
+    },
+
+    toggleExpandWord(word) {
+      this.expandedWord = this.expandedWord === word ? null : word;
+      this.render();
+    },
+
+    makeQuiz() {
+      // Strictly validate bank entries so no placeholder/empty definitions ever appear
+      const validPool = VOCAB_BANK.filter(w =>
+        Array.isArray(w) &&
+        w[0] && w[1] && w[2] &&
+        w[2].trim().length > 5 &&
+        !/core concept #|placeholder|supplemental/i.test(w[2])
+      );
+      const target = validPool[Math.floor(Math.random() * validPool.length)];
+      const samePos = validPool.filter(w => w[0] !== target[0] && w[1] === target[1] && w[2] !== target[2]);
+      const fallback = validPool.filter(w => w[0] !== target[0] && w[2] !== target[2]);
+      const distractorPool = samePos.length >= 3 ? samePos : fallback;
+
+      const opts = [target[2]];
+      const used = new Set([target[2]]);
+      let guard = 0;
+      while (opts.length < 4 && guard < 100) {
+        const cand = distractorPool[Math.floor(Math.random() * distractorPool.length)];
+        if (cand && !used.has(cand[2])) {
+          used.add(cand[2]);
+          opts.push(cand[2]);
+        }
+        guard++;
+      }
+      opts.sort(() => Math.random() - 0.5);
+      this.quizQ = { word: target[0], pos: target[1], def: target[2], opts, ans: opts.indexOf(target[2]) };
+      this.quizDone = false;
+      this.quizSel = null;
+    },
+
+    answerQuiz(i) {
+      if (this.quizDone) return;
+      this.quizSel = i;
+      this.quizDone = true;
+      const ok = i === this.quizQ.ans;
+      state.vocabStatus[this.quizQ.word] = ok ? 'mastered' : 'learning';
+      saveState();
+      this.render();
+    },
+
+    render() {
+      const list = this.filteredList();
+      const mastered = Object.values(state.vocabStatus).filter(x => x === 'mastered').length;
+      const learning = Object.values(state.vocabStatus).filter(x => x === 'learning').length;
+      const current = list[this.idx % Math.max(1, list.length)] || VOCAB_BANK[0];
+
+      let content = '';
+      if (this.mode === 'flash') {
+        content = `
+          <div class="flash-scene" onclick="vocab.flipCard()">
+            <div class="flash-card ${this.flipped ? 'flipped' : ''}">
+              <div class="flash-face">
+                <span class="badge b-slate" style="margin-bottom:10px">${current[1]}</span>
+                <div style="font-size:32px;font-weight:800;letter-spacing:-0.02em">${current[0]}</div>
+                <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="vocab.toggleHint(event)">
+                  ${this.showHint ? 'Hide Hint' : 'Show Hint'}
+                </button>
+                ${this.showHint ? `
+                  <div class="small" style="margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--primary-soft);color:var(--primary);max-width:92%">
+                    <strong>${current[3]}</strong> · ${current[4]}
+                  </div>
+                ` : ''}
+                <div class="xsmall muted" style="margin-top:14px">Tap card to flip for definition</div>
+              </div>
+              <div class="flash-face flash-back">
+                <div class="small" style="font-weight:800;color:var(--primary);text-transform:uppercase">${current[0]} (${current[1]})</div>
+                <div style="font-size:18px;font-weight:700;margin:10px 0">${current[2]}</div>
+                <div class="xsmall" style="margin-bottom:6px"><span class="badge b-indigo">${current[3]}</span></div>
+                <div class="small muted" style="font-style:italic">“${current[4]}”</div>
+              </div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;justify-content:space-between">
+            <button class="btn btn-ghost btn-sm" onclick="vocab.moveCard(-1)">← Prev</button>
+            <span class="xsmall muted">${list.length ? (this.idx % list.length) + 1 : 0} / ${list.length}</span>
+            <button class="btn btn-ghost btn-sm" onclick="vocab.moveCard(1)">Next →</button>
+          </div>
+          <div class="grid-2" style="margin-top:10px">
+            <button class="btn btn-danger" onclick="vocab.setStatus('${current[0]}','learning')">↻ Still Learning</button>
+            <button class="btn btn-teal" onclick="vocab.setStatus('${current[0]}','mastered')">✓ Mastered</button>
+          </div>
+        `;
+      } else if (this.mode === 'list') {
+        content = `
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${list.slice(0, 120).map(w => {
+              const st = state.vocabStatus[w[0]] || 'unseen';
+              const dotColor = st === 'mastered' ? 'var(--green)' : (st === 'learning' ? 'var(--amber)' : 'var(--border)');
+              const isOpen = this.expandedWord === w[0];
+              return `
+                <div class="card" style="padding:12px 14px;cursor:pointer" onclick="vocab.toggleExpandWord('${w[0]}')">
+                  <div class="between">
+                    <div class="row">
+                      <span style="width:9px;height:9px;border-radius:50%;background:${dotColor};display:inline-block;flex-shrink:0"></span>
+                      <strong style="font-size:15px">${w[0]}</strong>
+                      <span class="badge b-slate">${w[1]}</span>
+                    </div>
+                    <span class="xsmall muted">${isOpen ? '▲' : '▼'}</span>
+                  </div>
+                  ${isOpen ? `
+                    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+                      <div class="small" style="font-weight:600">${w[2]}</div>
+                      <div class="xsmall muted" style="margin-top:4px"><span class="badge b-indigo">${w[3]}</span> <span style="font-style:italic">“${w[4]}”</span></div>
+                      <div class="row" style="margin-top:8px">
+                        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();vocab.setStatus('${w[0]}','learning')">Learning</button>
+                        <button class="btn btn-teal btn-sm" onclick="event.stopPropagation();vocab.setStatus('${w[0]}','mastered')">Mastered ✓</button>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          ${list.length > 120 ? `<div class="xsmall muted" style="text-align:center;margin-top:8px">Showing first 120 of ${list.length} words — use search to filter.</div>` : ''}
+        `;
+      } else {
+        if (!this.quizQ) this.makeQuiz();
+        content = `
+          <div class="card">
+            <div class="between" style="margin-bottom:8px">
+              <span class="badge b-teal">Vocab Quiz</span>
+              <span class="xsmall muted">${this.quizQ.pos}</span>
+            </div>
+            <div style="font-size:28px;font-weight:800;text-align:center;margin:12px 0">${this.quizQ.word}</div>
+            ${this.quizQ.opts.map((o, i) => {
+              let cls = 'option-btn';
+              if (this.quizDone) {
+                if (i === this.quizQ.ans) cls += ' correct';
+                else if (i === this.quizSel) cls += ' wrong';
+              }
+              return `<button class="${cls}" onclick="vocab.answerQuiz(${i})"><span>${o}</span></button>`;
+            }).join('')}
+            ${this.quizDone ? `<button class="btn btn-primary btn-block" onclick="vocab.makeQuiz();vocab.render()">Next Word →</button>` : ''}
+          </div>
+        `;
+      }
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="between">
+          <div>
+            <h2 style="margin:0;font-size:20px">GRE Vocab (${VOCAB_BANK.length})</h2>
+            <div class="xsmall muted">${mastered} mastered · ${learning} learning</div>
+          </div>
+          <div class="row" style="gap:4px">
+            <button class="btn btn-sm ${this.mode==='flash'?'btn-primary':'btn-outline'}" onclick="vocab.mode='flash';vocab.showHint=false;vocab.render()">Cards</button>
+            <button class="btn btn-sm ${this.mode==='list'?'btn-primary':'btn-outline'}" onclick="vocab.mode='list';vocab.render()">List</button>
+            <button class="btn btn-sm ${this.mode==='quiz'?'btn-primary':'btn-outline'}" onclick="vocab.mode='quiz';vocab.makeQuiz();vocab.render()">Quiz</button>
+          </div>
+        </div>
+
+        <input class="input" placeholder="Search 500+ words..." value="${this.query}" oninput="vocab.query=this.value;vocab.idx=0;vocab.showHint=false;vocab.render()"/>
+
+        <div class="chip-row">
+          ${['all','unseen','learning','mastered'].map(f =>
+            `<button class="chip ${this.filter===f?'active':''}" onclick="vocab.filter='${f}';vocab.idx=0;vocab.showHint=false;vocab.render()">${f.charAt(0).toUpperCase()+f.slice(1)}</button>`
+          ).join('')}
+        </div>
+
+        ${content}
+      `;
+    }
+  };
+
+  /**************************************************************************
+   * 10. AWA 1.0–6.0 ESSAY STUDIO
+   **************************************************************************/
+  const awa = {
+    cat: 'All', idx: 0, text: '', outline: '', timerOn: false, secs: 1800, timer: null, lastResult: null,
+
+    toggleTimer() {
+      this.timerOn = !this.timerOn;
+      clearInterval(this.timer);
+      if (this.timerOn) {
+        this.timer = setInterval(() => {
+          if (this.secs > 0) this.secs--;
+          const el = document.getElementById('awa-timer');
+          if (el) el.textContent = `${Math.floor(this.secs/60)}:${String(this.secs%60).padStart(2,'0')}`;
+        }, 1000);
+      }
+      this.render();
+    },
+
+    scaffold() {
+      this.text = `Thesis: While this claim highlights an important tension, I argue that a nuanced approach is required because...\n\nBody 1 (Primary Reason & Example):\n\nBody 2 (Concrete Evidence / Historical Case):\n\nBody 3 (Counterargument & Rebuttal):\n\nConclusion:\n`;
+      this.render();
+    },
+
+    grade() {
+      const words = this.text.trim() ? this.text.trim().split(/\s+/).length : 0;
+      const paras = this.text.split(/\n\s*\n/).filter(Boolean).length;
+      const transitions = (this.text.match(/\b(however|therefore|moreover|consequently|furthermore|although|nonetheless|for example|specifically)\b/gi) || []).length;
+      const hasNuance = /\b(however|while|although|yet|nuanced|critics|concede)\b/i.test(this.text);
+
+      let score = 1.0;
+      if (words >= 120) score += 1.0;
+      if (words >= 250) score += 1.0;
+      if (words >= 380) score += 1.0;
+      if (paras >= 4) score += 0.5;
+      if (transitions >= 3) score += 0.5;
+      if (hasNuance) score += 1.0;
+      score = Math.min(6.0, Math.max(1.0, Math.round(score * 2) / 2));
+
+      const prompts = this.cat === 'All' ? AWA_PROMPTS : AWA_PROMPTS.filter(p => p.cat === this.cat);
+      const pr = prompts[this.idx % prompts.length];
+
+      this.lastResult = { score, words, paras, transitions, hasNuance };
+      state.awaHistory.push({ date: new Date().toLocaleDateString(), cat: pr.cat, prompt: pr.p.slice(0, 60), score, words });
+      saveState();
+      showToast(`Graded: ${score.toFixed(1)} / 6.0`);
+      this.render();
+    },
+
+    render() {
+      const prompts = this.cat === 'All' ? AWA_PROMPTS : AWA_PROMPTS.filter(p => p.cat === this.cat);
+      const pr = prompts[this.idx % prompts.length];
+      const words = this.text.trim() ? this.text.trim().split(/\s+/).length : 0;
+      const paras = this.text.split(/\n\s*\n/).filter(Boolean).length;
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="between">
+          <h2 style="margin:0;font-size:20px">AWA Essay Studio</h2>
+          <button class="btn btn-sm ${this.timerOn ? 'btn-danger' : 'btn-outline'}" onclick="awa.toggleTimer()">
+            <span id="awa-timer">${this.timerOn ? `${Math.floor(this.secs/60)}:${String(this.secs%60).padStart(2,'0')}` : '30:00 Timer'}</span>
+          </button>
+        </div>
+
+        <div class="chip-row">
+          ${['All','Technology','Education','Government','Ethics','Science','Society'].map(c =>
+            `<button class="chip ${this.cat===c?'active':''}" onclick="awa.cat='${c}';awa.idx=0;awa.render()">${c}</button>`
+          ).join('')}
+        </div>
+
+        <div class="card">
+          <div class="between" style="margin-bottom:6px">
+            <span class="badge b-amber">${pr.cat}</span>
+            <button class="btn btn-ghost btn-sm" onclick="awa.idx=(awa.idx+1)%${prompts.length};awa.lastResult=null;awa.render()">Next Prompt →</button>
+          </div>
+          <p style="margin:6px 0;font-weight:600;font-size:14px">“${pr.p}”</p>
+          <div class="xsmall muted" style="padding-top:6px;border-top:1px solid var(--border)"><strong>6.0 Blueprint:</strong> ${pr.thesis}</div>
+        </div>
+
+        <div class="card">
+          <div class="between" style="margin-bottom:8px">
+            <span class="xsmall muted"><strong>${words}</strong> words · <strong>${paras}</strong> paragraphs</span>
+            <button class="btn btn-outline btn-sm" onclick="awa.scaffold()">5-Para Scaffold</button>
+          </div>
+          <textarea class="textarea" placeholder="Write your Issue essay here (aim for 380–500 words)..." oninput="awa.text=this.value;document.getElementById('awa-wc').textContent=this.value.trim()?this.value.trim().split(/\\s+/).length:0">${this.text}</textarea>
+          <div class="between" style="margin-top:8px">
+            <span class="xsmall muted">Live count: <span id="awa-wc">${words}</span> words</span>
+            <button class="btn btn-teal" onclick="awa.grade()">Grade 1.0–6.0</button>
+          </div>
+        </div>
+
+        ${this.lastResult ? `
+          <div class="card" style="border-color:var(--primary)">
+            <div class="between">
+              <div>
+                <div class="xsmall muted" style="font-weight:700">ESTIMATED AWA SCORE</div>
+                <div style="font-size:32px;font-weight:800;color:var(--primary)">${this.lastResult.score.toFixed(1)} <span style="font-size:14px;color:var(--text-muted)">/ 6.0</span></div>
+              </div>
+              <span class="badge ${this.lastResult.hasNuance ? 'b-green' : 'b-amber'}">${this.lastResult.hasNuance ? 'Nuanced Thesis' : 'Add Counterargument'}</span>
+            </div>
+            <div class="small muted" style="margin-top:6px">
+              • Transitions detected: <strong>${this.lastResult.transitions}</strong><br>
+              • Length target: <strong>${this.lastResult.words >= 380 ? 'Strong (380+ words)' : 'Aim for 380+ words'}</strong>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+  };
+
+  /**************************************************************************
+   * 11. MAIN APP ROUTER & VIEWS (HOME, TOPICS, STATS)
+   **************************************************************************/
+  const app = {
+    tab: 'home', mistakeFilter: 'all',
+
+    init() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      this.updateHeaderControls();
+      this.navigate('home');
+    },
+
+    toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('meta-theme-color').content = state.theme === 'dark' ? '#020617' : '#0f172a';
+      this.updateHeaderControls();
+      saveState();
+    },
+
+    toggleTimedMode() {
+      state.timedMode = !state.timedMode;
+      this.updateHeaderControls();
+      saveState();
+      showToast(state.timedMode ? 'Global Mode: Timed' : 'Global Mode: Untimed');
+    },
+
+    updateHeaderControls() {
+      document.getElementById('theme-btn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      const pill = document.getElementById('global-mode-pill');
+      pill.textContent = state.timedMode ? '⏱ Timed' : '∞ Untimed';
+      pill.className = 'mode-pill' + (state.timedMode ? '' : ' untimed');
+    },
+
+    openModal(id) { document.getElementById(id).classList.add('open'); },
+    closeModal(id) { document.getElementById(id).classList.remove('open'); },
+
+    triggerInstallPrompt() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt = null;
+        this.closeModal('install-modal');
+      } else {
+        showToast('Use your browser Share / Menu → Add to Home Screen');
+      }
+    },
+
+    loadDemoData() {
+      state.attempts = [
+        ...Array.from({length: 8}, (_, i) => ({ id: 'd-di-'+i, topic: 'di', section: 'Quant', correct: i < 5, timeTaken: 100, target: 115, slow: i === 2, prompt: 'Data Analysis sample' })),
+        ...Array.from({length: 6}, (_, i) => ({ id: 'd-alg-'+i, topic: 'alg', section: 'Quant', correct: i < 5, timeTaken: 75, target: 95, slow: false, prompt: 'Algebra sample' })),
+        ...Array.from({length: 6}, (_, i) => ({ id: 'd-tc-'+i, topic: 'tc', section: 'Verbal', correct: i < 4, timeTaken: 70, target: 75, slow: i === 1, prompt: 'Text Completion sample' })),
+        ...Array.from({length: 5}, (_, i) => ({ id: 'd-se-'+i, topic: 'se', section: 'Verbal', correct: i < 4, timeTaken: 60, target: 70, slow: false, prompt: 'Sentence Equivalence sample' }))
+      ];
+      state.mockHistory = [
+        { date: 'Day 1', qScore: 152, vScore: 150, label: 'Diagnostic' },
+        { date: 'Day 4', qScore: 156, vScore: 154, label: 'Mini-Mock' },
+        { date: 'Today', qScore: 160, vScore: 158, label: 'Full Mock' }
+      ];
+      state.awaHistory = [{ date: 'Today', cat: 'Technology', prompt: 'Tech & thinking', score: 4.5, words: 410 }];
+      saveState();
+      showToast('Demo data loaded!');
+      this.render();
+    },
+
+    resetData() {
+      state.attempts = [];
+      state.mockHistory = [];
+      state.awaHistory = [];
+      state.vocabStatus = {};
+      saveState();
+      showToast('All progress reset');
+      this.render();
+    },
+
+    startTopic(topicId) {
+      let pool = CURATED_QUESTIONS.filter(q => q.topic === topicId);
+      const qList = [];
+      for (let i = 0; i < 5; i++) {
+        if (topicId === 'di') qList.push(generateDIQuestion(i));
+        else if (pool[i]) qList.push(pool[i]);
+        else qList.push(generateQuantQuestion(topicId));
+      }
+      const t = TOPICS.find(x => x.id === topicId);
+      player.startSession(qList, t ? t.name : 'Drill', state.timedMode);
+    },
+
+    startQuickSprint() {
+      const qList = [generateDIQuestion(1), CURATED_QUESTIONS[0], CURATED_QUESTIONS[7], CURATED_QUESTIONS[9], CURATED_QUESTIONS[12]];
+      player.startSession(qList, 'Quick 5-Q Sprint', state.timedMode);
+    },
+
+    startFullMock() {
+      const qList = [
+        generateDIQuestion(0), generateDIQuestion(1),
+        ...CURATED_QUESTIONS
+      ];
+      player.startSession(qList, 'Full Shorter GRE Mock', true);
+    },
+
+    drillWeakest() {
+      const ranked = TOPICS.map(t => ({ id: t.id, ...topicStats(t.id) })).filter(x => x.solved > 0).sort((a, b) => a.acc - b.acc);
+      this.startTopic(ranked[0]?.id || 'di');
+    },
+
+    navigate(tab) {
+      this.tab = tab;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      this.render();
+      window.scrollTo(0, 0);
+    },
+
+    render() {
+      if (this.tab === 'home') this.renderHome();
+      else if (this.tab === 'topics') this.renderTopics();
+      else if (this.tab === 'vocab') vocab.render();
+      else if (this.tab === 'awa') awa.render();
+      else if (this.tab === 'stats') this.renderStats();
+      else if (this.tab === 'player') player.render();
+    },
+
+    renderHome() {
+      const est = computeEstimates();
+      const mistakes = state.attempts.filter(a => !a.correct || a.slow).length;
+      document.getElementById('main-view').innerHTML = `
+        <div class="install-banner">
+          <div>
+            <div class="small" style="font-weight:800">📲 Install GRE Pulse</div>
+            <div class="xsmall muted">Add to Home Screen for offline full-screen</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="app.openModal('install-modal')">Install</button>
+        </div>
+
+        <div class="hero-card">
+          <div class="between">
+            <div>
+              <div class="xsmall" style="color:#cbd5e1;font-weight:700;text-transform:uppercase;letter-spacing:0.06em">Estimated GRE Score</div>
+              <div style="font-size:34px;font-weight:800;line-height:1.1;margin-top:2px">${est.total ? est.total : '—'} <span style="font-size:14px;color:#94a3b8">/ 340</span></div>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm" style="background:rgba(255,255,255,0.14);color:#fff" onclick="app.loadDemoData()">Demo</button>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,0.08);color:#cbd5e1" onclick="app.resetData()">Reset</button>
+            </div>
+          </div>
+          <div class="hero-score-grid">
+            <div class="hero-stat"><div class="hero-stat-val">${est.qScore || '—'}</div><div class="hero-stat-lbl">Quant</div></div>
+            <div class="hero-stat"><div class="hero-stat-val">${est.vScore || '—'}</div><div class="hero-stat-lbl">Verbal</div></div>
+            <div class="hero-stat"><div class="hero-stat-val">${est.awaAvg || '—'}</div><div class="hero-stat-lbl">AWA / 6</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="action-tile" onclick="app.drillWeakest()">
+            <div class="tile-icon" style="background:var(--rose-soft)">🎯</div>
+            <strong class="small">Drill Weakest</strong>
+            <span class="xsmall muted">Auto-target lowest %</span>
+          </div>
+          <div class="action-tile" onclick="app.startFullMock()">
+            <div class="tile-icon" style="background:var(--primary-soft)">🏁</div>
+            <strong class="small">Full Mock</strong>
+            <span class="xsmall muted">1h 58m Shorter GRE</span>
+          </div>
+          <div class="action-tile" onclick="app.startQuickSprint()">
+            <div class="tile-icon" style="background:var(--teal-soft)">⚡</div>
+            <strong class="small">Quick 5-Q Sprint</strong>
+            <span class="xsmall muted">DI + Quant + Verbal</span>
+          </div>
+          <div class="action-tile" onclick="builder.open()">
+            <div class="tile-icon" style="background:var(--amber-soft)">🛠️</div>
+            <strong class="small">Custom Mock</strong>
+            <span class="xsmall muted">Pick topics &amp; count</span>
+          </div>
+        </div>
+
+        <div class="card between" onclick="app.navigate('stats')" style="cursor:pointer">
+          <div>
+            <div class="small" style="font-weight:800">Solved: ${state.attempts.length} Questions</div>
+            <div class="xsmall muted">Mistake Bank: <strong>${mistakes}</strong> wrong / slow-right items</div>
+          </div>
+          <span class="badge b-rose">${mistakes} Review →</span>
+        </div>
+      `;
+    },
+
+    renderTopics() {
+      document.getElementById('main-view').innerHTML = `
+        <div class="between">
+          <h2 style="margin:0;font-size:20px">All 10 GRE Topics</h2>
+          <button class="btn btn-teal btn-sm" onclick="builder.open()">+ Custom Mock</button>
+        </div>
+        ${TOPICS.map(t => {
+          const st = topicStats(t.id);
+          return `<div class="topic-card" onclick="app.startTopic('${t.id}')">
+            <div class="row" style="flex:1;min-width:0">
+              <div class="tile-icon" style="background:${t.section==='Quant'?'var(--primary-soft)':'var(--teal-soft)'};flex-shrink:0">${t.icon}</div>
+              <div style="flex:1;min-width:0">
+                <div class="small" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.name}</div>
+                <div class="xsmall muted">${t.desc}</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${st.acc}%"></div></div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <div class="badge ${st.solved ? (st.acc >= 70 ? 'b-green' : 'b-amber') : 'b-slate'}">${st.solved} · ${st.acc}%</div>
+            </div>
+          </div>`;
+        }).join('')}
+      `;
+    },
+
+    renderStats() {
+      const hist = state.mockHistory.length ? state.mockHistory : [{ date: 'Start', qScore: 130, vScore: 130 }];
+      const w = 300, h = 110;
+      const pts = (key) => hist.map((d, i) => {
+        const x = hist.length === 1 ? w / 2 : 20 + (i / (hist.length - 1)) * (w - 40);
+        const y = h - 18 - ((d[key] - 130) / 40) * (h - 32);
+        return `${x},${y}`;
+      }).join(' ');
+
+      const ranked = TOPICS.map(t => ({ ...t, ...topicStats(t.id) })).sort((a, b) => a.acc - b.acc);
+      const mistakes = state.attempts.filter(a => {
+        if (this.mistakeFilter === 'wrong') return !a.correct;
+        if (this.mistakeFilter === 'slow-right') return a.correct && a.slow;
+        if (this.mistakeFilter === 'slow-wrong') return !a.correct && a.slow;
+        if (this.mistakeFilter === 'flagged') return a.flagged;
+        return !a.correct || a.slow;
+      });
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="between">
+          <h2 style="margin:0;font-size:20px">Analytics &amp; Mistakes</h2>
+          <button class="btn btn-primary btn-sm" onclick="app.drillWeakest()">Drill Weakest</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Score Trend (130–170)</div>
+          <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto">
+            <line x1="20" y1="${h-18}" x2="${w-20}" y2="${h-18}" stroke="var(--border)"/>
+            <polyline fill="none" stroke="#4f46e5" stroke-width="2.5" points="${pts('qScore')}"/>
+            <polyline fill="none" stroke="#0d9488" stroke-width="2.5" points="${pts('vScore')}"/>
+          </svg>
+          <div class="row xsmall muted" style="justify-content:center;gap:14px">
+            <span><strong style="color:#4f46e5">●</strong> Quant</span>
+            <span><strong style="color:#0d9488">●</strong> Verbal</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Weakest → Strongest Sections</div>
+          ${ranked.slice(0, 5).map(t => `
+            <div style="margin-bottom:8px">
+              <div class="between xsmall"><strong>${t.icon} ${t.name}</strong><span>${t.solved} solved · ${t.acc}%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${t.acc}%"></div></div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card">
+          <div class="section-title">Mistake Bank (${mistakes.length})</div>
+          <div class="chip-row" style="margin-bottom:8px">
+            ${['all','wrong','slow-right','slow-wrong','flagged'].map(f =>
+              `<button class="chip ${this.mistakeFilter===f?'active':''}" onclick="app.mistakeFilter='${f}';app.renderStats()">${f}</button>`
+            ).join('')}
+          </div>
+          ${mistakes.length ? mistakes.slice(0, 8).map(m => `
+            <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+              <div class="between">
+                <span class="badge ${m.correct ? 'b-amber' : 'b-rose'}">${m.correct ? 'Slow-Right' : (m.slow ? 'Slow-Wrong' : 'Wrong')}</span>
+                <span class="xsmall muted">${m.timeTaken}s / ${m.target}s</span>
+              </div>
+              <div class="small" style="margin-top:4px">${m.prompt || m.topic}</div>
+            </div>
+          `).join('') : '<div class="small muted">No items match this filter yet.</div>'}
+        </div>
+      `;
+    }
+  };
+
+  app.init();
+  </script>
+</body>
+</html>
