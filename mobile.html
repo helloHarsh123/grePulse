@@ -677,6 +677,9 @@
           <button id="global-mode-pill" class="mode-pill" onclick="app.toggleTimedMode()">
             ⏱ Timed
           </button>
+          <button class="icon-btn" title="Profile & JSON Sync" onclick="app.openProfile()">
+            👤
+          </button>
           <button class="icon-btn" title="Calculator" onclick="calc.open()">
             🧮
           </button>
@@ -693,28 +696,28 @@
     <!-- Fixed Bottom Navigation -->
     <nav class="bottom-nav">
       <div class="bottom-nav-inner">
-        <button class="nav-tab active" data-tab="home" onclick="app.navigate('home')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-          <span>Home</span>
-        </button>
-        <button class="nav-tab" data-tab="topics" onclick="app.navigate('topics')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          <span>Topics</span>
-        </button>
-        <button class="nav-tab" data-tab="vocab" onclick="app.navigate('vocab')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>Vocab</span>
-        </button>
-        <button class="nav-tab" data-tab="awa" onclick="app.navigate('awa')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          <span>AWA</span>
-        </button>
-        <button class="nav-tab" data-tab="stats" onclick="app.navigate('stats')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-          <span>Stats</span>
-        </button>
+  <!-- User Profile & JSON Sync Sheet -->
+  <div id="profile-modal" class="modal-backdrop" onclick="if(event.target===this) app.closeModal('profile-modal')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="between" style="margin-bottom:10px">
+        <h3 style="margin:0;font-size:17px">👤 Profile &amp; JSON Sync</h3>
+        <button class="btn btn-ghost btn-sm" onclick="app.closeModal('profile-modal')">Close</button>
       </div>
-    </nav>
+      <p class="small muted" style="margin-top:0">Active profile: <strong id="active-user-label">guest</strong>. Progress is saved per username in this browser.</p>
+      <div class="row" style="margin-bottom:14px">
+        <input id="profile-username-input" class="input" placeholder="Enter username..." />
+        <button class="btn btn-primary btn-sm" onclick="app.switchUser()">Switch</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px">
+        <button class="btn btn-teal btn-sm" onclick="app.exportJSON()">⬇ Export JSON</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer">
+          ⬆ Import JSON
+          <input type="file" accept=".json,application/json" style="display:none" onchange="app.importJSON(event)" />
+        </label>
+      </div>
+      <a href="index.html" class="btn btn-ghost btn-block btn-sm">🖥 Switch to Desktop Version</a>
+    </div>
   </div>
 
   <!-- Install / Add to Home Screen Modal -->
@@ -1154,27 +1157,13 @@
       prompt: 'Passage: "While early urban planners celebrated highway expansion as a remedy for congestion, recent longitudinal studies demonstrate that added lanes often induce additional driving—a phenomenon termed induced demand—returning traffic volumes to baseline levels within five years."\n\nThe primary purpose of the passage is to:',
       options: [
         'advocate for higher fuel taxes in metropolitan areas',
-        'challenge the long-term efficacy of a traditional urban planning strategy',
-        'explain why public transit ridership has declined since 1990',
-        'summarize historical debates over highway construction costs',
-        'propose a mathematical formula for traffic flow'
+        'challenge the assumption that expanding highways reduces congestion',
+        'propose alternative materials for highway construction',
+        'compare traffic patterns across different countries',
+        'explain the history of urban planning in the 1950s'
       ],
       answer: 1,
-      exp: 'The passage contrasts the traditional assumption (highways relieve congestion) with evidence showing induced demand negates the relief.'
-    },
-    // --- Verbal: Critical Reasoning ---
-    {
-      id: 'v-cr-1', topic: 'cr', section: 'Verbal', type: 'mcq', diff: 'Hard', target: 100,
-      prompt: 'Argument: "City X installed solar streetlamps along Main Street, and nighttime burglary dropped by 28% that year. Therefore, solar streetlamps deter burglars."\n\nWhich of the following, if true, most seriously WEAKENS the argument?',
-      options: [
-        'Solar streetlamps cost more to install than conventional lamps.',
-        'City X doubled foot patrols along Main Street during the same year.',
-        'Neighboring City Y has not yet switched to solar lighting.',
-        'Daytime shoplifting also increased slightly in City X.',
-        'Residents reported that the new lamps gave off a warmer hue.'
-      ],
-      answer: 1,
-      exp: 'Doubling foot patrols during the same year provides a direct alternative explanation for the drop in nighttime burglary.'
+      exp: 'The passage introduces an older belief ("remedy for congestion") and counters it with longitudinal studies showing induced demand returns traffic to baseline.'
     }
   ];
 
@@ -1325,7 +1314,8 @@
   /**************************************************************************
    * 5. STATE & LOCALSTORAGE
    **************************************************************************/
-  const STORE_KEY = 'gre_pulse_mobile_v1';
+  const getActiveUser = () => localStorage.getItem('grepulse_active_user') || 'guest';
+  const getStoreKey = () => `gre_pulse_mobile_v1_${getActiveUser()}`;
   const defaultState = {
     theme: 'light',
     timedMode: true,
@@ -1339,13 +1329,13 @@
 
   let state = (() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+      const saved = JSON.parse(localStorage.getItem(getStoreKey())) || JSON.parse(localStorage.getItem('gre_pulse_mobile_v1'));
       return saved ? { ...defaultState, ...saved } : { ...defaultState };
     } catch { return { ...defaultState }; }
   })();
 
   function saveState() {
-    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    localStorage.setItem(getStoreKey(), JSON.stringify(state));
   }
 
   function showToast(msg) {
@@ -2024,6 +2014,56 @@
 
     openModal(id) { document.getElementById(id).classList.add('open'); },
     closeModal(id) { document.getElementById(id).classList.remove('open'); },
+
+    openProfile() {
+      const u = getActiveUser();
+      const lbl = document.getElementById('active-user-label');
+      const inp = document.getElementById('profile-username-input');
+      if (lbl) lbl.textContent = u;
+      if (inp) inp.value = u === 'guest' ? '' : u;
+      this.openModal('profile-modal');
+    },
+    switchUser() {
+      const raw = (document.getElementById('profile-username-input')?.value || '').trim();
+      const uname = raw.replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase() || 'guest';
+      localStorage.setItem('grepulse_active_user', uname);
+      try {
+        const saved = JSON.parse(localStorage.getItem(getStoreKey()));
+        state = saved ? { ...defaultState, ...saved } : { ...defaultState };
+      } catch { state = { ...defaultState }; }
+      this.closeModal('profile-modal');
+      this.render();
+      showToast(`Switched to profile: ${uname}`);
+    },
+    exportJSON() {
+      const u = getActiveUser();
+      const payload = { username: u, exportedAt: new Date().toISOString(), state };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `grepulse-mobile-${u}.json`;
+      a.click();
+      showToast(`Exported grepulse-mobile-${u}.json`);
+    },
+    importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.username) localStorage.setItem('grepulse_active_user', data.username);
+          if (data.state) state = { ...defaultState, ...data.state };
+          saveState();
+          this.closeModal('profile-modal');
+          this.render();
+          showToast('JSON progress imported!');
+        } catch {
+          showToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+    },
 
     triggerInstallPrompt() {
       if (deferredInstallPrompt) {
